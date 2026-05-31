@@ -36,3 +36,21 @@ htmlcov/
 .pytype/
 venv/
 .env/
+
+# Node / JavaScript
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+pnpm-error.log*
+.next/
+.nuxt/
+out/
+dist/
+coverage/
+.vite/
+.eslintcache
+*.tsbuildinfo
+.nyc_output/
