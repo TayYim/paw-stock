@@ -23,6 +23,7 @@ dist/
 pip-wheel-metadata/
 .env
 .env.*
+!.env.example
 .tox/
 .nox/
 .pytest_cache/
@@ -50,7 +51,10 @@ pnpm-error.log*
 out/
 dist/
 coverage/
+playwright-report/
+test-results/
 .vite/
 .eslintcache
 *.tsbuildinfo
 .nyc_output/
+.tmp/
