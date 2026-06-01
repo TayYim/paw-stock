@@ -91,6 +91,31 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.waitForURL("**/app", { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^(E2E Owner 的家庭|Paw Stock 家庭)$/ })).toBeVisible();
+    const skipLink = page.getByRole("link", { name: "跳到主要内容" });
+    await expect(skipLink).toHaveAttribute("href", "#main-content");
+    await skipLink.focus();
+    await expect(skipLink).toBeFocused();
+    await skipLink.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+    await expect(page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "首页" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expectNoHorizontalScroll(page);
+
+    await page.goto("/app/settings");
+    await expect(page.getByRole("heading", { name: "账户" })).toBeVisible();
+    await expect(page.getByText(ownerEmail)).toBeVisible();
+    await expect(page.getByText("已有家庭空间时，新成员需要邀请码注册加入。")).toBeVisible();
+    await page.getByRole("button", { name: "退出登录" }).click();
+    await page.waitForURL("**/login", { timeout: 10_000 });
+    await page.goto("/app");
+    await page.waitForURL("**/login", { timeout: 10_000 });
+    await page.getByLabel("邮箱").fill(ownerEmail);
+    await page.getByLabel("密码").fill("PawStockE2E!123");
+    await page.getByRole("button", { name: "登录 Paw Stock" }).click();
+    await page.waitForURL("**/app", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await page.goto("/app/settings/categories");
@@ -160,7 +185,8 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
       "src",
       /\/api\/uploads\/households\//,
     );
-    await expect(page.getByText("itemPrice")).toBeVisible();
+    await expect(page.getByText("E2E 单价")).toBeVisible();
+    await expect(page.getByText("itemPrice")).toHaveCount(0);
     await expect(page.getByText("19.8")).toBeVisible();
     await expectNoHorizontalScroll(page);
 
@@ -194,7 +220,8 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.getByRole("button", { name: "确认入库" }).click();
     await expect(page.getByText("入库成功，库存已更新")).toBeVisible();
     await page.goto(`/app/items/${lowStockItemId}`);
-    await expect(page.getByText("lotSource")).toBeVisible();
+    await expect(page.getByText("E2E 批次来源")).toBeVisible();
+    await expect(page.getByText("lotSource")).toHaveCount(0);
     await expect(page.getByText("网购")).toBeVisible();
     await page.goto("/app/shopping");
     await expect(page.getByRole("heading", { name: "E2E 低库存冻干" })).toBeVisible();
@@ -261,7 +288,8 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.getByRole("button", { name: "保存健康事件" }).click();
     await expect(page.getByText("健康事件已记录")).toBeVisible();
     await expect(page.getByText("E2E 健康事件")).toBeVisible();
-    await expect(page.getByText("healthScore")).toBeVisible();
+    await expect(page.getByText("E2E 健康评分")).toBeVisible();
+    await expect(page.getByText("healthScore")).toHaveCount(0);
     await expectNoHorizontalScroll(page);
 
     await page.goto(`/app/consume?itemId=${itemId}`);

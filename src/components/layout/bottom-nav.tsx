@@ -30,9 +30,12 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-[11px] font-semibold transition",
-                active ? "bg-zinc-950 text-white" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950",
+                active
+                  ? "border border-sky-100 bg-sky-50 text-sky-700 shadow-sm"
+                  : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950",
               )}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />

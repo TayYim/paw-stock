@@ -22,7 +22,10 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-zinc-50 text-zinc-950">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-zinc-50/95 backdrop-blur">
+      <a href="#main-content" className="skip-link">
+        跳到主要内容
+      </a>
+      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-zinc-500">Paw Stock｜猫用品管家</p>
@@ -73,7 +76,9 @@ export function AppShell({
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-md px-4 pb-28 pt-4">{children}</main>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-md px-4 pb-28 pt-4">
+        {children}
+      </main>
       <BottomNav />
     </div>
   );

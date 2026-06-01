@@ -410,7 +410,11 @@ export async function getNewItemPageData() {
 
 export async function getExpiringPageData() {
   const context = await requireUserContext();
-  const lotCards = (await getActiveLotsForHousehold(context))
+  const [activeLots, customFields] = await Promise.all([
+    getActiveLotsForHousehold(context),
+    getCustomFieldsForHousehold(context.household.id, "stock_lot"),
+  ]);
+  const lotCards = activeLots
     .map((lot) => toLotCard(lot, context))
     .filter((lot) => lot.expirationStatus === "expired" || lot.expirationStatus === "expiring")
     .sort((left, right) => (left.daysUntilExpiration ?? 9999) - (right.daysUntilExpiration ?? 9999));
@@ -419,6 +423,7 @@ export async function getExpiringPageData() {
     context,
     permissions: permissionsFor(context),
     lots: lotCards,
+    customFields,
     warningDays: context.household.expirationWarningDays,
     summary: {
       expired: lotCards.filter((lot) => lot.expirationStatus === "expired").length,
@@ -446,11 +451,19 @@ export async function getItemDetail(itemId: string) {
 
 export async function getItemDetailPageData(itemId: string) {
   const context = await requireUserContext();
-  const item = await loadItemDetail(context, itemId);
+  const [item, itemCustomFields, stockLotCustomFields] = await Promise.all([
+    loadItemDetail(context, itemId),
+    getCustomFieldsForHousehold(context.household.id, "item"),
+    getCustomFieldsForHousehold(context.household.id, "stock_lot"),
+  ]);
   return {
     context,
     permissions: item?.deletedAt ? readOnlyInventoryPermissions(context) : permissionsFor(context),
     item,
+    customFields: {
+      item: itemCustomFields,
+      stockLot: stockLotCustomFields,
+    },
   };
 }
 

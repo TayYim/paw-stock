@@ -270,7 +270,7 @@ export async function createItemAction(formData: FormData) {
   const customFields = await parseAndValidateCustomFields(
     context.household.id,
     "item",
-    values.customFields,
+    formData,
   );
 
   const createdItem = await db.transaction(async (tx) => {
@@ -384,7 +384,7 @@ export async function updateItemAction(formData: FormData) {
     const customFields = await parseAndValidateCustomFields(
       context.household.id,
       "item",
-      values.customFields,
+      formData,
       item.customFields,
     );
 
@@ -523,7 +523,7 @@ export async function inboundAction(formData: FormData) {
     const customFields = await parseAndValidateCustomFields(
       context.household.id,
       "stock_lot",
-      values.customFields,
+      formData,
     );
 
     const lot = await db.transaction(async (tx) => {

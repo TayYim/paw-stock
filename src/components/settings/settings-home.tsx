@@ -11,6 +11,7 @@ import {
   switchActiveHouseholdAction,
   updateHouseholdAction,
 } from "@/server/actions/settings";
+import { SignOutButton } from "@/components/settings/sign-out-button";
 
 type HouseholdSettings = {
   id: string;
@@ -34,6 +35,7 @@ export function SettingsHome({
   role,
   canUpdateSettings,
   canArchiveHousehold,
+  currentUser,
   links,
 }: {
   household: HouseholdSettings;
@@ -41,8 +43,11 @@ export function SettingsHome({
   role: keyof typeof roleLabels;
   canUpdateSettings: boolean;
   canArchiveHousehold: boolean;
+  currentUser: { name?: string | null; email: string };
   links: { href: string; title: string; body: string; enabled: boolean }[];
 }) {
+  const displayName = currentUser.name?.trim() || currentUser.email;
+
   return (
     <div className="grid gap-4">
       <Card>
@@ -54,6 +59,24 @@ export function SettingsHome({
             </p>
           </div>
           <Pill tone={role === "viewer" ? "slate" : "blue"}>{roleLabels[role]}</Pill>
+        </div>
+      </Card>
+
+      <Card>
+        <div className="grid gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="font-bold text-slate-950">账户</h2>
+              <p className="mt-1 truncate text-sm font-semibold text-slate-800">{displayName}</p>
+              <p className="mt-1 truncate text-sm text-slate-500">{currentUser.email}</p>
+            </div>
+            <Pill tone={role === "viewer" ? "slate" : "blue"}>{roleLabels[role]}</Pill>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-700">
+            <p className="font-semibold text-slate-900">注册方式</p>
+            <p className="mt-1">已有家庭空间时，新成员需要邀请码注册加入。</p>
+          </div>
+          <SignOutButton />
         </div>
       </Card>
 

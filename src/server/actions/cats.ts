@@ -85,7 +85,7 @@ export async function createCatAction(formData: FormData) {
   const customFields = await parseAndValidateCustomFields(
     context.household.id,
     "cat",
-    formData.get("customFields"),
+    formData,
   );
 
   const [cat] = await db
@@ -135,7 +135,7 @@ export async function updateCatAction(formData: FormData) {
   const customFields = await parseAndValidateCustomFields(
     context.household.id,
     "cat",
-    formData.get("customFields"),
+    formData,
     existing.customFields,
   );
 
@@ -279,7 +279,7 @@ export async function createHealthEventAction(formData: FormData) {
   const customFields = await parseAndValidateCustomFields(
     context.household.id,
     "health_event",
-    values.customFields,
+    formData,
   );
 
   const [event] = await db.transaction(async (tx) => {
@@ -415,7 +415,7 @@ export async function updateHealthEventAction(formData: FormData) {
     const customFields = await parseAndValidateCustomFields(
       context.household.id,
       "health_event",
-      values.customFields,
+      formData,
       existing.customFields,
     );
 

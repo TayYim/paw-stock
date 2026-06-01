@@ -38,6 +38,10 @@ import {
   preferenceLabel,
 } from "@/components/inventory/status-badges";
 import { getUploadUrl } from "@/app/api/upload/helpers";
+import {
+  getCustomFieldDisplayEntries,
+  type CustomFieldDisplayDefinition,
+} from "@/lib/custom-field-display";
 
 export function InventorySummaryCards({
   cards,
@@ -252,10 +256,12 @@ export function InventoryItemCard({
 export function LotCard({
   lot,
   permissions,
+  customFields,
   compactActions = false,
 }: {
   lot: InventoryLotCardData;
   permissions: InventoryPermissionFlags;
+  customFields?: CustomFieldDisplayDefinition[];
   compactActions?: boolean;
 }) {
   const hasQuantity = Number(lot.currentQuantity) > 0;
@@ -293,7 +299,7 @@ export function LotCard({
       </div>
 
       {lot.lotNote ? <p className="mt-3 text-sm leading-6 text-slate-600">{lot.lotNote}</p> : null}
-      <CustomFieldSummary values={lot.customFields} />
+      <CustomFieldSummary definitions={customFields ?? []} values={lot.customFields} />
 
       {permissions.canAdjust || canDiscardLot ? (
         <div className={compactActions ? "mt-4 space-y-3" : "mt-4 grid gap-3"}>
@@ -364,9 +370,11 @@ export function LotCard({
 export function ItemDetailHero({
   item,
   permissions,
+  customFields,
 }: {
   item: ItemDetail;
   permissions: InventoryPermissionFlags;
+  customFields?: CustomFieldDisplayDefinition[];
 }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -409,7 +417,7 @@ export function ItemDetailHero({
       </div>
 
       {item.notes ? <p className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">{item.notes}</p> : null}
-      <CustomFieldSummary values={item.customFields} />
+      <CustomFieldSummary definitions={customFields ?? []} values={item.customFields} />
     </section>
   );
 }
@@ -566,38 +574,29 @@ export function HealthEventList({ item }: { item: ItemDetail }) {
   );
 }
 
-function CustomFieldSummary({ values }: { values: Record<string, unknown> | null | undefined }) {
-  const entries = Object.entries(values ?? {}).filter(([, value]) => isDisplayableCustomValue(value));
+function CustomFieldSummary({
+  definitions,
+  values,
+}: {
+  definitions: CustomFieldDisplayDefinition[];
+  values: Record<string, unknown> | null | undefined;
+}) {
+  const entries = getCustomFieldDisplayEntries(definitions, values);
   if (entries.length === 0) return null;
 
   return (
     <dl className="mt-3 flex flex-wrap gap-2">
-      {entries.map(([key, value]) => (
+      {entries.map((entry) => (
         <div
-          key={key}
+          key={entry.key}
           className="rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
         >
-          <dt className="text-slate-500">{key}</dt>
-          <dd className="mt-1 break-words text-slate-950">{formatCustomFieldValue(value)}</dd>
+          <dt className="text-slate-500">{entry.label}</dt>
+          <dd className="mt-1 break-words text-slate-950">{entry.value}</dd>
         </div>
       ))}
     </dl>
   );
-}
-
-function isDisplayableCustomValue(value: unknown) {
-  if (value === null || value === undefined) return false;
-  if (typeof value === "string") return value.trim().length > 0;
-  if (Array.isArray(value)) return value.length > 0;
-  if (typeof value === "object") return Object.keys(value).length > 0;
-  return true;
-}
-
-function formatCustomFieldValue(value: unknown): string {
-  if (typeof value === "boolean") return value ? "是" : "否";
-  if (Array.isArray(value)) return value.map(formatCustomFieldValue).join("、");
-  if (value && typeof value === "object") return JSON.stringify(value);
-  return String(value);
 }
 
 function InfoPill({ icon, label }: { icon: ReactNode; label: string }) {

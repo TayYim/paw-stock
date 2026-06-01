@@ -22,6 +22,7 @@ import {
 } from "@/components/cats/labels";
 import { getUploadUrl } from "@/app/api/upload/helpers";
 import { formatQuantity } from "@/components/inventory/status-badges";
+import { getCustomFieldDisplayEntries } from "@/lib/custom-field-display";
 
 type CatDetailRecord = {
   id: string;
@@ -85,6 +86,7 @@ type Props = {
   healthEvents: HealthRecord[];
   movements: MovementRecord[];
   customFields: CustomFieldDefinition[];
+  healthCustomFields: CustomFieldDefinition[];
   canUpdate: boolean;
   canDelete: boolean;
   canManagePreferences: boolean;
@@ -98,6 +100,7 @@ export function CatDetail({
   healthEvents,
   movements,
   customFields,
+  healthCustomFields,
   canUpdate,
   canDelete,
   canManagePreferences,
@@ -208,7 +211,7 @@ export function CatDetail({
                 {event.vetVisited ? <Pill tone="red">已就医</Pill> : null}
                 {event.relatedItemName ? <Pill tone="amber">关联物品：{event.relatedItemName}</Pill> : null}
               </div>
-              <CustomFieldSummary definitions={[]} values={event.customFields} />
+              <CustomFieldSummary definitions={healthCustomFields} values={event.customFields} />
               {canManageHealth ? (
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <Link
@@ -390,42 +393,7 @@ function getCustomFieldEntries(
   definitions: CustomFieldDefinition[],
   values: Record<string, unknown>,
 ) {
-  const knownKeys = new Set(definitions.map((definition) => definition.key));
-  const definedEntries = definitions.flatMap((definition) => {
-    const value = values[definition.key];
-    if (!isDisplayableCustomValue(value)) return [];
-    return [
-      {
-        key: definition.key,
-        label: definition.label,
-        value: formatCustomFieldValue(value),
-      },
-    ];
-  });
-  const historicalEntries = Object.entries(values)
-    .filter(([key, value]) => !knownKeys.has(key) && isDisplayableCustomValue(value))
-    .map(([key, value]) => ({
-      key,
-      label: key,
-      value: formatCustomFieldValue(value),
-    }));
-
-  return [...definedEntries, ...historicalEntries];
-}
-
-function isDisplayableCustomValue(value: unknown) {
-  if (value === null || value === undefined) return false;
-  if (typeof value === "string") return value.trim().length > 0;
-  if (Array.isArray(value)) return value.length > 0;
-  if (typeof value === "object") return Object.keys(value).length > 0;
-  return true;
-}
-
-function formatCustomFieldValue(value: unknown): string {
-  if (typeof value === "boolean") return value ? "是" : "否";
-  if (Array.isArray(value)) return value.map(formatCustomFieldValue).join("、");
-  if (value && typeof value === "object") return JSON.stringify(value);
-  return String(value);
+  return getCustomFieldDisplayEntries(definitions, values);
 }
 
 function preferenceTone(preference: PreferenceRecord) {

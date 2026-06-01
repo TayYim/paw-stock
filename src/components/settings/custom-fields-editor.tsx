@@ -77,8 +77,11 @@ function CustomFieldInput({
   if (definition.fieldType === "boolean") {
     return (
       <label className="flex min-h-12 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800">
+        <input type="hidden" name={customFieldInputName(definition.key)} value="false" />
         <input
           type="checkbox"
+          name={customFieldInputName(definition.key)}
+          value="true"
           checked={value === true}
           onChange={(event) => onChange(event.target.checked)}
           className="h-5 w-5 rounded border-slate-300"
@@ -93,6 +96,7 @@ function CustomFieldInput({
       <Field label={label}>
         <select
           className={inputClass}
+          name={customFieldInputName(definition.key)}
           value={typeof value === "string" ? value : ""}
           onChange={(event) => onChange(event.target.value)}
           required={definition.required}
@@ -114,6 +118,7 @@ function CustomFieldInput({
       <Field label={label} hint="按住多选，或在手机上逐项点选。">
         <select
           multiple
+          name={customFieldInputName(definition.key)}
           className={`${textareaClass} min-h-36`}
           value={selected}
           onChange={(event) => {
@@ -143,6 +148,7 @@ function CustomFieldInput({
     <Field label={label}>
       <input
         className={inputClass}
+        name={customFieldInputName(definition.key)}
         type={type}
         min={definition.fieldType === "rating" ? rating.min : undefined}
         max={definition.fieldType === "rating" ? rating.max : undefined}
@@ -153,6 +159,10 @@ function CustomFieldInput({
       />
     </Field>
   );
+}
+
+function customFieldInputName(key: string) {
+  return `customField:${key}`;
 }
 
 function choices(definition: CustomFieldDefinition) {

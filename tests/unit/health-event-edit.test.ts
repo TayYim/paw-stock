@@ -104,7 +104,7 @@ describe("health event edit action", () => {
     expect(mocks.parseAndValidateCustomFields).toHaveBeenCalledWith(
       ids.household,
       "health_event",
-      '{"appetite":"low"}',
+      formData,
       { inactiveAppetite: "历史" },
     );
     expect(mocks.state.capturedUpdate).toMatchObject({

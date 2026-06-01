@@ -22,7 +22,7 @@ export default async function ItemDetailPage({
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [{ id }, message] = await Promise.all([params, readRouteMessage(searchParams)]);
-  const { context, permissions, item } = await getItemDetailPageData(id);
+  const { context, permissions, item, customFields } = await getItemDetailPageData(id);
   if (!item) notFound();
 
   return (
@@ -42,7 +42,7 @@ export default async function ItemDetailPage({
       }
     >
       <MessageBanner success={message.success} error={message.error} />
-      <ItemDetailHero item={item} permissions={permissions} />
+      <ItemDetailHero item={item} permissions={permissions} customFields={customFields.item} />
       <ItemDetailActions item={item} permissions={permissions} />
 
       <section className="space-y-3">
@@ -60,7 +60,12 @@ export default async function ItemDetailPage({
         ) : (
           <div className="space-y-3">
             {item.lots.map((lot) => (
-              <LotCard key={lot.id} lot={lot} permissions={permissions} />
+              <LotCard
+                key={lot.id}
+                lot={lot}
+                permissions={permissions}
+                customFields={customFields.stockLot}
+              />
             ))}
           </div>
         )}

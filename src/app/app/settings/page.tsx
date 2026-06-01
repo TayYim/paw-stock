@@ -60,6 +60,10 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         role={data.context.role}
         canUpdateSettings={data.canUpdateSettings}
         canArchiveHousehold={data.canArchiveHousehold}
+        currentUser={{
+          name: data.context.user.name,
+          email: data.context.user.email,
+        }}
         links={links}
       />
     </AppPageShell>

@@ -22,6 +22,10 @@ describe("settings authorization UI", () => {
         role="viewer"
         canUpdateSettings={false}
         canArchiveHousehold={false}
+        currentUser={{
+          name: "Viewer",
+          email: "viewer@example.test",
+        }}
         links={[
           {
             href: "/app/settings/invitations",
@@ -53,6 +57,10 @@ describe("settings authorization UI", () => {
         role="owner"
         canUpdateSettings
         canArchiveHousehold
+        currentUser={{
+          name: "Owner",
+          email: "owner@example.test",
+        }}
         links={[]}
       />,
     );
@@ -61,6 +69,36 @@ describe("settings authorization UI", () => {
     expect(html).toContain("Paw Stock");
     expect(html).toContain("PostgreSQL");
     expect(html).toContain("本地上传");
+  });
+
+  it("surfaces account status and sign out from the settings home", () => {
+    const html = renderToStaticMarkup(
+      <SettingsHome
+        household={{
+          id: "00000000-0000-4000-8000-000000000001",
+          name: "猫屋",
+          timezone: "Asia/Shanghai",
+          expirationWarningDays: 30,
+          lowStockNotificationEnabled: true,
+          expirationNotificationEnabled: true,
+        }}
+        availableHouseholds={[]}
+        role="member"
+        canUpdateSettings={false}
+        canArchiveHousehold={false}
+        currentUser={{
+          name: "Tay",
+          email: "tay@example.test",
+        }}
+        links={[]}
+      />,
+    );
+
+    expect(html).toContain("账户");
+    expect(html).toContain("Tay");
+    expect(html).toContain("tay@example.test");
+    expect(html).toContain("已有家庭空间时，新成员需要邀请码注册加入。");
+    expect(html).toContain("退出登录");
   });
 
   it("hides admin invitation options from non-owner invitation managers", () => {

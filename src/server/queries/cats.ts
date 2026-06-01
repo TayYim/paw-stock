@@ -188,6 +188,7 @@ export async function getCatDetailPageData(catId: string) {
       healthEvents: [],
       movements: [],
       customFields: [],
+      healthCustomFields: [],
       canUpdate: can(context.role, "cats:update"),
       canDelete: can(context.role, "cats:delete"),
       canManagePreferences: can(context.role, "preferences:upsert"),
@@ -210,6 +211,7 @@ export async function getCatDetailPageData(catId: string) {
       healthEvents: [],
       movements: [],
       customFields: [],
+      healthCustomFields: [],
       canUpdate: can(context.role, "cats:update"),
       canDelete: can(context.role, "cats:delete"),
       canManagePreferences: can(context.role, "preferences:upsert"),
@@ -218,7 +220,7 @@ export async function getCatDetailPageData(catId: string) {
     };
   }
 
-  const [preferences, events, movements, customFields] = await Promise.all([
+  const [preferences, events, movements, customFields, healthCustomFields] = await Promise.all([
     db
       .select({
         id: catItemPreferences.id,
@@ -298,6 +300,7 @@ export async function getCatDetailPageData(catId: string) {
       .orderBy(desc(stockMovements.occurredAt))
       .limit(10),
     getCustomFields(context.household.id, "cat"),
+    getCustomFields(context.household.id, "health_event"),
   ]);
   const catIsDeleted = cat.deletedAt !== null;
 
@@ -308,6 +311,7 @@ export async function getCatDetailPageData(catId: string) {
     healthEvents: events,
     movements,
     customFields,
+    healthCustomFields,
     canUpdate: !catIsDeleted && can(context.role, "cats:update"),
     canDelete: !catIsDeleted && can(context.role, "cats:delete"),
     canManagePreferences: !catIsDeleted && can(context.role, "preferences:upsert"),

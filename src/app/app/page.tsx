@@ -17,15 +17,67 @@ import { Badge, HealthSeverityBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CatCard, ItemCard } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { severityLabels } from "@/components/cats/labels";
 import { formatQuantity, movementLabel } from "@/components/inventory/status-badges";
 import { getDashboardData } from "@/server/queries/dashboard";
 
 const quickActions = [
-  { href: "/app/inbound", label: "入库", icon: PackagePlus },
-  { href: "/app/consume", label: "消耗", icon: Utensils },
-  { href: "/app/health/new", label: "健康", icon: ClipboardList },
-  { href: "/app/shopping", label: "补货", icon: ShoppingCart },
+  {
+    href: "/app/inbound",
+    label: "入库",
+    icon: PackagePlus,
+    iconClass: "bg-orange-500 text-white",
+    cardClass: "hover:border-orange-200 hover:bg-orange-50/70",
+  },
+  {
+    href: "/app/consume",
+    label: "消耗",
+    icon: Utensils,
+    iconClass: "bg-sky-600 text-white",
+    cardClass: "hover:border-sky-200 hover:bg-sky-50/70",
+  },
+  {
+    href: "/app/health/new",
+    label: "健康",
+    icon: ClipboardList,
+    iconClass: "bg-emerald-600 text-white",
+    cardClass: "hover:border-emerald-200 hover:bg-emerald-50/70",
+  },
+  {
+    href: "/app/shopping",
+    label: "补货",
+    icon: ShoppingCart,
+    iconClass: "bg-amber-500 text-white",
+    cardClass: "hover:border-amber-200 hover:bg-amber-50/70",
+  },
 ];
+
+const metricCardTones = {
+  orange: {
+    card: "border-orange-200 bg-orange-50/80 hover:border-orange-300 hover:bg-orange-50",
+    label: "text-orange-800",
+    value: "text-orange-950",
+    meta: "text-orange-700",
+  },
+  amber: {
+    card: "border-amber-200 bg-amber-50/80 hover:border-amber-300 hover:bg-amber-50",
+    label: "text-amber-800",
+    value: "text-amber-950",
+    meta: "text-amber-700",
+  },
+  red: {
+    card: "border-red-200 bg-red-50/80 hover:border-red-300 hover:bg-red-50",
+    label: "text-red-800",
+    value: "text-red-950",
+    meta: "text-red-700",
+  },
+  sky: {
+    card: "border-sky-200 bg-sky-50/80 hover:border-sky-300 hover:bg-sky-50",
+    label: "text-sky-800",
+    value: "text-sky-950",
+    meta: "text-sky-700",
+  },
+} as const;
 
 export default async function AppDashboardPage() {
   const data = await getDashboardData();
@@ -38,7 +90,7 @@ export default async function AppDashboardPage() {
       <PageHeader
         eyebrow="首页"
         title="今天要处理什么？"
-        description={`${context.household.name} · ${context.user.name || context.user.email} · ${timeZone}`}
+        description={`${context.household.name} · ${context.user.name || context.user.email}`}
         action={
           <ButtonLink href="/app/settings" tone="secondary" size="sm">
             <Settings className="h-4 w-4" aria-hidden="true" />
@@ -54,6 +106,7 @@ export default async function AppDashboardPage() {
           label="低库存"
           value={data.lowStockCount}
           meta="需检查库存"
+          tone="orange"
         />
         <MetricCard
           href="/app/shopping"
@@ -61,6 +114,7 @@ export default async function AppDashboardPage() {
           label="待补货"
           value={data.shoppingNeeded}
           meta="补货清单"
+          tone="orange"
         />
         <MetricCard
           href="/app/inventory/expiring"
@@ -68,6 +122,7 @@ export default async function AppDashboardPage() {
           label="临期"
           value={data.expiringCount}
           meta={`${context.household.expirationWarningDays} 天内`}
+          tone="amber"
         />
         <MetricCard
           href="/app/inventory/expiring"
@@ -75,6 +130,7 @@ export default async function AppDashboardPage() {
           label="已过期"
           value={data.expiredCount}
           meta="优先处理"
+          tone="red"
         />
         <MetricCard
           href="/app/notifications"
@@ -82,6 +138,7 @@ export default async function AppDashboardPage() {
           label="未读通知"
           value={data.unreadNotifications}
           meta="站内提醒"
+          tone="sky"
           wide
         />
       </section>
@@ -94,9 +151,9 @@ export default async function AppDashboardPage() {
               <Link
                 key={action.href}
                 href={action.href}
-                className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-2 py-3 text-center text-xs font-semibold text-zinc-700 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50"
+                className={`flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-2 py-3 text-center text-xs font-semibold text-zinc-700 shadow-sm transition ${action.cardClass}`}
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-950 text-white">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${action.iconClass}`}>
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="max-w-full truncate">{action.label}</span>
@@ -236,7 +293,9 @@ export default async function AppDashboardPage() {
                 key={event.id}
                 title={event.title}
                 eyebrow={event.catName}
-                meta={`${formatDashboardDate(event.occurredAt, timeZone)} · ${event.severity ?? "未分级"}`}
+                meta={`${formatDashboardDate(event.occurredAt, timeZone)} · ${dashboardSeverityLabel(
+                  event.severity,
+                )}`}
                 href={`/app/cats/${event.catId}`}
                 badges={<HealthSeverityBadge severity={event.severity} />}
               />
@@ -276,6 +335,7 @@ function MetricCard({
   value,
   meta,
   href,
+  tone,
   wide = false,
 }: {
   icon: React.ReactNode;
@@ -283,21 +343,24 @@ function MetricCard({
   value: number;
   meta: string;
   href: string;
+  tone: keyof typeof metricCardTones;
   wide?: boolean;
 }) {
+  const toneClass = metricCardTones[tone];
+
   return (
     <Link
       href={href}
-      className={`block min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 ${
+      className={`block min-w-0 rounded-2xl border p-4 shadow-sm transition ${toneClass.card} ${
         wide ? "col-span-2" : ""
       }`}
     >
-      <div className="flex items-center gap-2 text-sm font-semibold text-zinc-600">
+      <div className={`flex items-center gap-2 text-sm font-semibold ${toneClass.label}`}>
         {icon}
         <span className="min-w-0 truncate">{label}</span>
       </div>
-      <p className="mt-3 text-3xl font-bold text-zinc-950">{value}</p>
-      <p className="mt-1 truncate text-xs text-zinc-500">{meta}</p>
+      <p className={`mt-3 text-3xl font-bold ${toneClass.value}`}>{value}</p>
+      <p className={`mt-1 truncate text-xs ${toneClass.meta}`}>{meta}</p>
     </Link>
   );
 }
@@ -308,6 +371,10 @@ function MovementBadge({ type }: { type: string }) {
   if (type === "adjust" || type === "correction") return <Badge tone="amber">调整</Badge>;
   if (type === "open") return <Badge tone="blue">开封</Badge>;
   return <Badge tone="success">入库</Badge>;
+}
+
+function dashboardSeverityLabel(severity: "low" | "medium" | "high" | null) {
+  return severity ? severityLabels[severity] : "未分级";
 }
 
 function formatDashboardDate(value: Date | string, timeZone: string) {

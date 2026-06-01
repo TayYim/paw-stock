@@ -5,7 +5,7 @@ import { EmptyState, InventoryPageShell, PageActionLink, SectionTitle } from "@/
 import { getExpiringPageData } from "@/server/queries/inventory";
 
 export default async function ExpiringInventoryPage() {
-  const { context, permissions, lots, summary, warningDays } = await getExpiringPageData();
+  const { context, permissions, lots, customFields, summary, warningDays } = await getExpiringPageData();
   const expiredLots = lots.filter((lot) => lot.expirationStatus === "expired");
   const expiringLots = lots.filter((lot) => lot.expirationStatus === "expiring");
 
@@ -42,7 +42,13 @@ export default async function ExpiringInventoryPage() {
         ) : (
           <div className="space-y-3">
             {expiredLots.map((lot) => (
-              <LotCard key={lot.id} lot={lot} permissions={permissions} compactActions />
+              <LotCard
+                key={lot.id}
+                lot={lot}
+                permissions={permissions}
+                customFields={customFields}
+                compactActions
+              />
             ))}
           </div>
         )}
@@ -56,7 +62,13 @@ export default async function ExpiringInventoryPage() {
         ) : (
           <div className="space-y-3">
             {expiringLots.map((lot) => (
-              <LotCard key={lot.id} lot={lot} permissions={permissions} compactActions />
+              <LotCard
+                key={lot.id}
+                lot={lot}
+                permissions={permissions}
+                customFields={customFields}
+                compactActions
+              />
             ))}
           </div>
         )}

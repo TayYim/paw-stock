@@ -33,6 +33,7 @@ export default async function CatDetailPage({ params, searchParams }: PageProps)
         healthEvents={data.healthEvents}
         movements={data.movements}
         customFields={data.customFields}
+        healthCustomFields={data.healthCustomFields}
         canUpdate={data.canUpdate}
         canDelete={data.canDelete}
         canManagePreferences={data.canManagePreferences}
