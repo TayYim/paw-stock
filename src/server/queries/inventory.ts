@@ -120,6 +120,7 @@ export type InventoryMovement = {
 
 export type ItemDetail = InventoryItemCard & {
   active: boolean;
+  deletedAt: Date | null;
   notes: string | null;
   customFields: Record<string, unknown>;
   lots: InventoryLotCard[];
@@ -159,6 +160,7 @@ type BaseItemRow = {
   trackExpiration: boolean;
   notes?: string | null;
   active?: boolean;
+  deletedAt?: Date | null;
   customFields?: Record<string, unknown>;
 };
 
@@ -189,6 +191,18 @@ function permissionsFor(context: UserContext): InventoryPermissionFlags {
     canDiscard: can(context.role, "inventory:discard"),
     canManageItems: can(context.role, "items:manage"),
     canManageShopping: can(context.role, "shopping:manage"),
+    isViewer: context.role === "viewer",
+  };
+}
+
+function readOnlyInventoryPermissions(context: UserContext): InventoryPermissionFlags {
+  return {
+    canInbound: false,
+    canConsume: false,
+    canAdjust: false,
+    canDiscard: false,
+    canManageItems: false,
+    canManageShopping: false,
     isViewer: context.role === "viewer",
   };
 }
@@ -433,7 +447,11 @@ export async function getItemDetail(itemId: string) {
 export async function getItemDetailPageData(itemId: string) {
   const context = await requireUserContext();
   const item = await loadItemDetail(context, itemId);
-  return { context, permissions: permissionsFor(context), item };
+  return {
+    context,
+    permissions: item?.deletedAt ? readOnlyInventoryPermissions(context) : permissionsFor(context),
+    item,
+  };
 }
 
 export async function getItemEditPageData(itemId: string) {
@@ -486,6 +504,7 @@ async function loadItemDetail(context: UserContext, itemId: string): Promise<Ite
   return {
     ...card,
     active: itemRow.active ?? true,
+    deletedAt: itemRow.deletedAt ?? null,
     notes: itemRow.notes ?? null,
     customFields: itemRow.customFields ?? {},
     lots: lotRows.map((lot) => toLotCard(lot, context)),
@@ -516,6 +535,7 @@ async function getBaseItemsForHousehold(
       lowStockThreshold: items.lowStockThreshold,
       trackExpiration: items.trackExpiration,
       active: items.active,
+      deletedAt: items.deletedAt,
     })
     .from(items)
     .innerJoin(
@@ -554,6 +574,7 @@ async function getBaseItemById(householdId: string, itemId: string) {
       trackExpiration: items.trackExpiration,
       notes: items.notes,
       active: items.active,
+      deletedAt: items.deletedAt,
       customFields: items.customFields,
     })
     .from(items)
@@ -565,7 +586,7 @@ async function getBaseItemById(householdId: string, itemId: string) {
       storageLocations,
       and(eq(items.defaultLocationId, storageLocations.id), eq(storageLocations.householdId, householdId)),
     )
-    .where(and(eq(items.id, itemId), eq(items.householdId, householdId), isNull(items.deletedAt)))
+    .where(and(eq(items.id, itemId), eq(items.householdId, householdId)))
     .limit(1);
 
   return item ?? null;

@@ -13,7 +13,7 @@ export type CustomFieldDefinition = {
   fieldType: CustomFieldType;
   required: boolean;
   active: boolean;
-  options: { choices?: string[] } | null;
+  options: { choices?: string[]; min?: number; max?: number; step?: number } | null;
 };
 
 export type CustomFieldValidationResult =
@@ -33,7 +33,11 @@ export function validateCustomFields(
     }
 
     const value = values[definition.key];
-    const missing = value === undefined || value === null || value === "";
+    const missing =
+      value === undefined ||
+      value === null ||
+      value === "" ||
+      (Array.isArray(value) && value.length === 0);
     if (definition.required && missing) {
       errors[definition.key] = `${definition.label}为必填项`;
       continue;
@@ -93,7 +97,7 @@ function coerceCustomFieldValue(
         : { ok: false, error: `${definition.label}必须是数字` };
     }
     case "date":
-      return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      return typeof value === "string" && isStrictIsoDate(value)
         ? { ok: true, value }
         : { ok: false, error: `${definition.label}必须是日期` };
     case "boolean":
@@ -117,9 +121,49 @@ function coerceCustomFieldValue(
     }
     case "rating": {
       const rating = typeof value === "number" ? value : Number(value);
-      return Number.isInteger(rating) && rating >= 1 && rating <= 5
+      const options = ratingOptions(definition);
+      return Number.isFinite(rating) &&
+        rating >= options.min &&
+        rating <= options.max &&
+        isAlignedToStep(rating, options.min, options.step)
         ? { ok: true, value: rating }
-        : { ok: false, error: `${definition.label}必须是 1-5` };
+        : { ok: false, error: ratingError(definition.label, options) };
     }
   }
+}
+
+function ratingOptions(definition: CustomFieldDefinition) {
+  const min = finiteNumber(definition.options?.min) ?? 1;
+  const max = finiteNumber(definition.options?.max) ?? 5;
+  const step = positiveNumber(definition.options?.step) ?? 1;
+  return min <= max ? { min, max, step } : { min: 1, max: 5, step: 1 };
+}
+
+function finiteNumber(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function positiveNumber(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+function isAlignedToStep(value: number, min: number, step: number) {
+  const quotient = (value - min) / step;
+  return Math.abs(quotient - Math.round(quotient)) < 1e-9;
+}
+
+function ratingError(label: string, options: { min: number; max: number; step: number }) {
+  const range = `${formatNumber(options.min)}-${formatNumber(options.max)}`;
+  const step = formatNumber(options.step);
+  return options.step === 1 ? `${label}必须是 ${range}` : `${label}必须是 ${range}，步长 ${step}`;
+}
+
+function formatNumber(value: number) {
+  return Number.isInteger(value) ? String(value) : String(value).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+function isStrictIsoDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }

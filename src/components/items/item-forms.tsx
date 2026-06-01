@@ -42,7 +42,7 @@ export function NewItemForm({
   defaultBarcode?: string;
 }) {
   if (!permissions.canManageItems) {
-    return <ReadonlyPanel title="当前账号不能新增物品" description="viewer 和普通成员不能维护物品主数据。" />;
+    return <ReadonlyPanel title="当前账号不能新增物品" description="只读账号和普通成员不能维护物品主数据。" />;
   }
 
   if (categories.length === 0) {

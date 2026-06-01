@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Paw Stock icon">
+  <rect width="512" height="512" rx="96" fill="#2563eb"/>
+  <path d="M152 324c0-62 47-112 104-112s104 50 104 112c0 48-33 76-104 76s-104-28-104-76Z" fill="#fff7ed"/>
+  <circle cx="166" cy="198" r="42" fill="#f97316"/>
+  <circle cx="256" cy="160" r="48" fill="#facc15"/>
+  <circle cx="346" cy="198" r="42" fill="#f97316"/>
+  <circle cx="118" cy="276" r="38" fill="#22c55e"/>
+  <circle cx="394" cy="276" r="38" fill="#22c55e"/>
+  <path d="M226 310h60a20 20 0 0 1 20 20v14a34 34 0 0 1-34 34h-32a34 34 0 0 1-34-34v-14a20 20 0 0 1 20-20Z" fill="#2563eb"/>
+  <path d="M226 296h60" stroke="#1e3a8a" stroke-width="20" stroke-linecap="round"/>
+</svg>

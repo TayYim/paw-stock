@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { resolve } from "node:path";
+
+const photoFixturePath = resolve(process.cwd(), "public/icons/icon-192.png");
 
 test.describe("Paw Stock mobile acceptance smoke", () => {
   test("serves PWA assets and keeps the offline shell mobile-safe", async ({ page, request }) => {
@@ -12,15 +15,32 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     const manifestBody = (await manifest.json()) as {
       name?: string;
       short_name?: string;
+      start_url?: string;
+      scope?: string;
       display?: string;
-      icons?: unknown[];
+      theme_color?: string;
+      icons?: Array<{ src?: string; sizes?: string; type?: string; purpose?: string }>;
     };
     expect(manifestBody).toMatchObject({
       name: "Paw Stock",
       short_name: "Paw Stock",
+      start_url: "/",
+      scope: "/",
       display: "standalone",
+      theme_color: "#2563eb",
     });
-    expect(manifestBody.icons?.length).toBeGreaterThanOrEqual(3);
+    expect(manifestBody.icons).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml" }),
+        expect.objectContaining({ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }),
+        expect.objectContaining({
+          src: "/icons/icon-512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable",
+        }),
+      ]),
+    );
 
     const serviceWorker = await request.get("/sw.js");
     expect(serviceWorker.ok()).toBe(true);
@@ -57,6 +77,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     const ownerEmail = `owner-${Date.now()}@example.test`;
     const viewerEmail = `viewer-${Date.now()}@example.test`;
     const barcode = `E2E-${Date.now()}`;
+    const scannedBarcode = "E2E-SCAN-001";
 
     await page.goto("/login");
     await expectNoHorizontalScroll(page);
@@ -69,7 +90,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
 
     await page.waitForURL("**/app", { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Paw Stock 家庭" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^(E2E Owner 的家庭|Paw Stock 家庭)$/ })).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await page.goto("/app/settings/categories");
@@ -114,10 +135,15 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
 
     await page.goto("/app/cats/new");
     await page.getByLabel(/猫咪名字/).fill("E2E 猫咪");
+    await page.locator('input[name="photoFile"]').setInputFiles(photoFixturePath);
     await page.getByLabel(/E2E 猫性格/).fill("谨慎");
     await page.getByRole("button", { name: "创建猫咪档案" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "E2E 猫咪" })).toBeVisible();
     const catId = idFromPath(page.url(), "cats");
+    await expect(page.getByRole("img", { name: "E2E 猫咪 照片" })).toHaveAttribute(
+      "src",
+      /\/api\/uploads\/households\//,
+    );
     await expect(page.getByText("E2E 猫性格")).toBeVisible();
     await expect(page.getByText("谨慎")).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -125,10 +151,15 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.goto("/app/items/new");
     await page.getByLabel(/物品名称/).fill("E2E 鸡肉主食罐");
     await page.getByLabel(/默认单位/).fill("罐");
+    await page.locator('input[name="photoFile"]').setInputFiles(photoFixturePath);
     await page.getByLabel("E2E 单价").fill("19.8");
     await page.getByRole("button", { name: "创建物品" }).click();
     await expect(page.getByRole("heading", { level: 2, name: "E2E 鸡肉主食罐" })).toBeVisible();
     const itemId = idFromPath(page.url(), "items");
+    await expect(page.getByRole("img", { name: "E2E 鸡肉主食罐 照片" })).toHaveAttribute(
+      "src",
+      /\/api\/uploads\/households\//,
+    );
     await expect(page.getByText("itemPrice")).toBeVisible();
     await expect(page.getByText("19.8")).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -175,6 +206,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.getByLabel("单位").fill("罐");
     await page.getByRole("button", { name: "确认入库" }).click();
     await expect(page.getByText("入库成功，库存已更新")).toBeVisible();
+    await expect(page.getByText("12 罐").first()).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     await page.goto(`/app/items/${itemId}`);
@@ -188,6 +220,16 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.getByRole("button", { name: "查找" }).click();
     await page.waitForURL(`**/app/items/${itemId}`, { timeout: 10_000 });
     await expect(page.getByText(barcode)).toBeVisible();
+    await expectNoHorizontalScroll(page);
+
+    await page.getByRole("button", { name: "扫描并绑定" }).click();
+    await expect(page.locator("video")).toBeVisible();
+    await expect(page.getByText("条码已绑定")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(scannedBarcode)).toBeVisible();
+    await page.goto("/app/inventory");
+    await page.getByRole("button", { name: "扫描条码" }).click();
+    await page.waitForURL(`**/app/items/${itemId}`, { timeout: 15_000 });
+    await expect(page.getByText(scannedBarcode)).toBeVisible();
     await expectNoHorizontalScroll(page);
 
     const unknownBarcode = `${barcode}-UNKNOWN`;
@@ -227,7 +269,16 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.getByLabel("关联猫咪").selectOption(catId);
     await page.getByLabel("备注").fill("E2E 健康关联消耗");
     await page.getByRole("button", { name: "确认扣减" }).click();
-    await expect(page.getByText("消耗已记录，库存已扣减")).toBeVisible();
+    await expect(page.getByText(/消耗已记录：已按 FEFO/)).toBeVisible();
+    await page.goto(`/app/items/${itemId}`);
+    await expect(page.getByText("11 罐").first()).toBeVisible();
+
+    await page.goto(`/app/consume?itemId=${itemId}`);
+    await page.getByLabel("数量").fill("999");
+    await page.getByRole("button", { name: "确认扣减" }).click();
+    await expect(page.getByText(/库存不足，当前仅剩 11/).first()).toBeVisible();
+    await page.goto(`/app/items/${itemId}`);
+    await expect(page.getByText("11 罐").first()).toBeVisible();
 
     await page.goto(`/app/health/new?catId=${catId}`);
     await page.getByLabel(/发生时间/).fill("2026-06-01T10:30");
@@ -268,7 +319,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await expect(page.getByText("只读", { exact: true }).first()).toBeVisible();
 
     await page.goto("/app/inbound");
-    await expect(page.getByText("viewer 无法执行入库操作")).toBeVisible();
+    await expect(page.getByText("只读账号无法执行入库操作")).toBeVisible();
     await expect(page.getByRole("button", { name: "确认入库" })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
 

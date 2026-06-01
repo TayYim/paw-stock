@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { Field, inputClass, textareaClass } from "@/components/settings/app-ui";
 
@@ -8,7 +8,7 @@ type CustomFieldDefinition = {
   key: string;
   label: string;
   fieldType: "text" | "number" | "date" | "boolean" | "select" | "multi_select" | "rating";
-  options: Record<string, unknown> | null;
+  options: { choices?: string[]; min?: number; max?: number; step?: number } | null;
   required: boolean;
   active: boolean;
 };
@@ -23,8 +23,22 @@ export function CustomFieldsEditor({ definitions, initialValues }: Props) {
     () => definitions.filter((definition) => definition.active),
     [definitions],
   );
-  const [values, setValues] = useState<Record<string, unknown>>(initialValues ?? {});
+  const initialCustomValues = initialValues ?? {};
+  const hiddenInputRef = useRef<HTMLInputElement | null>(null);
+  const valuesRef = useRef<Record<string, unknown>>(initialCustomValues);
+  const [values, setValues] = useState<Record<string, unknown>>(initialCustomValues);
   const serialized = JSON.stringify(compactValues(values));
+
+  function updateValue(key: string, value: unknown) {
+    const nextValues = { ...valuesRef.current, [key]: value };
+    valuesRef.current = nextValues;
+
+    if (hiddenInputRef.current) {
+      hiddenInputRef.current.value = JSON.stringify(compactValues(nextValues));
+    }
+
+    setValues(nextValues);
+  }
 
   if (activeDefinitions.length === 0) {
     return <input type="hidden" name="customFields" value="{}" />;
@@ -32,7 +46,7 @@ export function CustomFieldsEditor({ definitions, initialValues }: Props) {
 
   return (
     <div className="grid gap-4">
-      <input type="hidden" name="customFields" value={serialized} />
+      <input ref={hiddenInputRef} type="hidden" name="customFields" defaultValue={serialized} />
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
         <h2 className="text-sm font-semibold text-slate-950">自定义字段</h2>
         <p className="mt-1 text-xs leading-5 text-slate-500">这些字段由设置页维护，会随表单一起校验。</p>
@@ -42,9 +56,7 @@ export function CustomFieldsEditor({ definitions, initialValues }: Props) {
           key={definition.key}
           definition={definition}
           value={values[definition.key]}
-          onChange={(value) => {
-            setValues((current) => ({ ...current, [definition.key]: value }));
-          }}
+          onChange={(value) => updateValue(definition.key, value)}
         />
       ))}
     </div>
@@ -125,14 +137,16 @@ function CustomFieldInput({
       : definition.fieldType === "number" || definition.fieldType === "rating"
         ? "number"
         : "text";
+  const rating = ratingInputOptions(definition);
 
   return (
     <Field label={label}>
       <input
         className={inputClass}
         type={type}
-        min={definition.fieldType === "rating" ? 1 : undefined}
-        max={definition.fieldType === "rating" ? 5 : undefined}
+        min={definition.fieldType === "rating" ? rating.min : undefined}
+        max={definition.fieldType === "rating" ? rating.max : undefined}
+        step={definition.fieldType === "number" ? "any" : definition.fieldType === "rating" ? rating.step : undefined}
         value={stringValue(value)}
         required={definition.required}
         onChange={(event) => onChange(event.target.value)}
@@ -144,6 +158,21 @@ function CustomFieldInput({
 function choices(definition: CustomFieldDefinition) {
   const rawChoices = definition.options?.choices;
   return Array.isArray(rawChoices) ? rawChoices.map(String) : [];
+}
+
+function ratingInputOptions(definition: CustomFieldDefinition) {
+  const min = finiteNumber(definition.options?.min) ?? 1;
+  const max = finiteNumber(definition.options?.max) ?? 5;
+  const step = positiveNumber(definition.options?.step) ?? 1;
+  return min <= max ? { min, max, step } : { min: 1, max: 5, step: 1 };
+}
+
+function finiteNumber(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function positiveNumber(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 function stringValue(value: unknown) {

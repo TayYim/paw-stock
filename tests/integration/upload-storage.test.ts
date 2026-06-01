@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/env", () => ({ env: mocks.env }));
 
+import { MAX_UPLOAD_BYTES } from "@/app/api/upload/helpers";
 import { saveImageUpload } from "@/server/uploads";
 
 const ids = {
@@ -71,6 +72,27 @@ describe("upload storage persistence", () => {
         file: new File([new Uint8Array([1, 2, 3, 4])], "avatar.png", { type: "image/png" }),
       }),
     ).rejects.toThrow("图片内容与文件类型不匹配");
+    await expect(listStoredFiles(uploadDir)).resolves.toEqual([]);
+  });
+
+  it("rejects oversized images before reading file bytes", async () => {
+    const arrayBuffer = vi.fn(async () => {
+      throw new Error("oversized image bytes should not be read");
+    });
+
+    await expect(
+      saveImageUpload({
+        householdId: ids.household,
+        target: { type: "cat", id: ids.cat },
+        file: {
+          type: "image/png",
+          size: MAX_UPLOAD_BYTES + 1,
+          arrayBuffer,
+        } as unknown as File,
+      }),
+    ).rejects.toThrow("图片不能超过 5MB");
+
+    expect(arrayBuffer).not.toHaveBeenCalled();
     await expect(listStoredFiles(uploadDir)).resolves.toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import {
 import { removeMemberAction, updateMemberRoleAction } from "@/server/actions/settings";
 
 const roleLabels = {
-  owner: "Owner",
+  owner: "屋主",
   admin: "管理员",
   member: "成员",
   viewer: "只读",

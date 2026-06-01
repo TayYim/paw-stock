@@ -77,6 +77,7 @@ const rolePermissions: Record<HouseholdRole, Set<Permission>> = {
   member: new Set<Permission>([
     "inventory:inbound",
     "inventory:consume",
+    "inventory:adjust",
     "health:create",
     "preferences:upsert",
     "notifications:read",

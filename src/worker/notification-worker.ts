@@ -122,10 +122,11 @@ async function generateLowStockNotifications(householdId: string) {
   const itemRows = await db
     .select()
     .from(items)
-    .where(and(eq(items.householdId, householdId), eq(items.active, true)));
+    .where(and(eq(items.householdId, householdId), eq(items.active, true), isNull(items.deletedAt)));
 
   let inserted = 0;
   for (const item of itemRows) {
+    if (item.deletedAt) continue;
     const lots = await db
       .select({ currentQuantity: stockLots.currentQuantity })
       .from(stockLots)
@@ -174,8 +175,8 @@ async function generateExpirationNotifications(
   const itemRows = await db
     .select()
     .from(items)
-    .where(and(eq(items.householdId, householdId), eq(items.active, true)));
-  const itemById = new Map(itemRows.map((item) => [item.id, item]));
+    .where(and(eq(items.householdId, householdId), eq(items.active, true), isNull(items.deletedAt)));
+  const itemById = new Map(itemRows.filter((item) => !item.deletedAt).map((item) => [item.id, item]));
 
   const lotRows = await db
     .select()

@@ -8,6 +8,13 @@
       "when": 1780239255554,
       "tag": "0000_youthful_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1780277700000,
+      "tag": "0001_guard_inventory_history",
+      "breakpoints": true
     }
   ]
 }

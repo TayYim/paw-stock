@@ -58,6 +58,67 @@ describe("custom field validation", () => {
     }
   });
 
+  it("rejects impossible date values instead of accepting date-shaped strings", () => {
+    const result = validateCustomFields([definition("checkup", "体检日期", "date", false)], {
+      checkup: "2026-02-30",
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors).toEqual({
+        checkup: "体检日期必须是日期",
+      });
+    }
+  });
+
+  it("validates rating fields against configured range and step", () => {
+    const result = validateCustomFields(
+      [
+        {
+          ...definition("score", "适口性", "rating", false),
+          options: { min: 0, max: 10, step: 0.5 },
+        },
+      ],
+      { score: "7.5" },
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      data: { score: 7.5 },
+    });
+
+    const invalid = validateCustomFields(
+      [
+        {
+          ...definition("score", "适口性", "rating", false),
+          options: { min: 0, max: 10, step: 0.5 },
+        },
+      ],
+      { score: "7.25" },
+    );
+
+    expect(invalid.ok).toBe(false);
+    if (!invalid.ok) {
+      expect(invalid.errors).toEqual({
+        score: "适口性必须是 0-10，步长 0.5",
+      });
+    }
+  });
+
+  it("treats empty arrays as missing for required multi-select fields", () => {
+    const result = validateCustomFields(
+      [definition("tags", "标签", "multi_select", true, ["试吃", "常备"])],
+      { tags: [] },
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors).toEqual({
+        tags: "标签为必填项",
+      });
+    }
+  });
+
   it("does not validate inactive definitions and preserves historical values", () => {
     const result = validateCustomFields(
       [definition("old", "旧字段", "text", true, [], false)],

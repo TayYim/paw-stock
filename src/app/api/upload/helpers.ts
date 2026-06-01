@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Permission } from "@/lib/permissions";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_UPLOAD_REQUEST_BYTES = MAX_UPLOAD_BYTES + 64 * 1024;
 
 export type UploadTargetType = "cat" | "item";
 
@@ -26,6 +27,8 @@ type ValidateImageInput = {
   size: number;
   bytes: Uint8Array;
 };
+
+type ValidateImageMetadataInput = Omit<ValidateImageInput, "bytes">;
 
 type ValidateImageResult =
   | {
@@ -96,6 +99,22 @@ export function parseUploadTarget(input: {
 }
 
 export function validateImageUpload(input: ValidateImageInput): ValidateImageResult {
+  const metadata = validateImageUploadMetadata(input);
+  if (!metadata.ok) return metadata;
+
+  const detectedType = detectImageMime(input.bytes);
+  if (detectedType !== input.declaredType) {
+    return { ok: false, error: "图片内容与文件类型不匹配" };
+  }
+
+  return {
+    ok: true,
+    mimeType: detectedType,
+    extension: allowedImageTypes[detectedType],
+  };
+}
+
+export function validateImageUploadMetadata(input: ValidateImageMetadataInput): ValidateImageResult {
   if (input.size <= 0) {
     return { ok: false, error: "请选择要上传的图片" };
   }
@@ -108,16 +127,22 @@ export function validateImageUpload(input: ValidateImageInput): ValidateImageRes
     return { ok: false, error: "只支持 JPG、PNG、WebP 或 GIF 图片" };
   }
 
-  const detectedType = detectImageMime(input.bytes);
-  if (detectedType !== input.declaredType) {
-    return { ok: false, error: "图片内容与文件类型不匹配" };
-  }
-
   return {
     ok: true,
-    mimeType: detectedType,
-    extension: allowedImageTypes[detectedType],
+    mimeType: input.declaredType,
+    extension: allowedImageTypes[input.declaredType],
   };
+}
+
+export function isUploadRequestTooLarge(contentLength: string | null) {
+  if (!contentLength) return false;
+  const bytes = Number(contentLength);
+  if (!Number.isFinite(bytes)) return false;
+  return bytes > MAX_UPLOAD_REQUEST_BYTES;
+}
+
+export function uploadTooLargeError() {
+  return "图片不能超过 5MB";
 }
 
 export function buildUploadRelativePath(input: {

@@ -62,7 +62,7 @@ vi.mock("@/lib/session", () => ({ requireUserContext: mocks.requireUserContext }
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 
-import { consumeAction } from "@/server/actions/inventory";
+import { consumeAction, discardLotAction, inboundAction } from "@/server/actions/inventory";
 
 let pg: PGlite;
 
@@ -97,7 +97,7 @@ describe("consumeAction FEFO behavior", () => {
     formData.set("note", "晚餐");
 
     await expect(consumeAction(formData)).rejects.toThrow(
-      "REDIRECT:/app/consume?success=%E6%B6%88%E8%80%97%E5%B7%B2%E8%AE%B0%E5%BD%95%EF%BC%8C%E5%BA%93%E5%AD%98%E5%B7%B2%E6%89%A3%E5%87%8F",
+      "REDIRECT:/app/consume?success=%E6%B6%88%E8%80%97%E5%B7%B2%E8%AE%B0%E5%BD%95%EF%BC%9A%E5%B7%B2%E6%8C%89%20FEFO%20%E4%BB%8E%202%20%E4%B8%AA%E6%89%B9%E6%AC%A1%E6%89%A3%E5%87%8F%205.5%20%E7%BD%90",
     );
 
     const lots = await mocks.state.db!
@@ -136,6 +136,103 @@ describe("consumeAction FEFO behavior", () => {
         unit: "罐",
       });
     }
+  });
+
+  it("creates a stock lot and matching inbound movement in one action", async () => {
+    const formData = new FormData();
+    formData.set("itemId", ids.item);
+    formData.set("quantity", "6");
+    formData.set("unit", "罐");
+    formData.set("purchaseDate", "2026-05-30");
+    formData.set("receivedDate", "2026-06-01");
+    formData.set("expirationDate", "2026-12-31");
+    formData.set("lotNote", "整箱入库");
+
+    await expect(inboundAction(formData)).rejects.toThrow(
+      `REDIRECT:/app/items/${ids.item}?success=%E5%85%A5%E5%BA%93%E6%88%90%E5%8A%9F%EF%BC%8C%E5%BA%93%E5%AD%98%E5%B7%B2%E6%9B%B4%E6%96%B0`,
+    );
+
+    const createdLots = await mocks.state.db!
+      .select()
+      .from(stockLots)
+      .where(eq(stockLots.lotNote, "整箱入库"));
+    expect(createdLots).toHaveLength(1);
+    const [createdLot] = createdLots;
+    expect(createdLot).toMatchObject({
+      householdId: ids.household,
+      itemId: ids.item,
+      unit: "罐",
+      purchaseDate: "2026-05-30",
+      receivedDate: "2026-06-01",
+      expirationDate: "2026-12-31",
+      status: "active",
+    });
+    expectDecimal(createdLot.initialQuantity, "6");
+    expectDecimal(createdLot.currentQuantity, "6");
+
+    const movements = await mocks.state.db!
+      .select()
+      .from(stockMovements)
+      .where(eq(stockMovements.stockLotId, createdLot.id));
+    expect(movements).toHaveLength(1);
+    expect(movements[0]).toMatchObject({
+      householdId: ids.household,
+      itemId: ids.item,
+      stockLotId: createdLot.id,
+      type: "inbound",
+      unit: "罐",
+      actorUserId: ids.user,
+      note: "整箱入库",
+    });
+    expectDecimal(movements[0]?.quantity, "6");
+  });
+
+  it("discarding a lot zeroes it out and writes a discard movement", async () => {
+    mocks.requireUserContext.mockResolvedValue({
+      user: { id: ids.user },
+      household: { id: ids.household },
+      role: "owner",
+    });
+
+    const formData = new FormData();
+    formData.set("itemId", ids.item);
+    formData.set("lotId", ids.secondLot);
+    formData.set("reason", "过期丢弃");
+
+    await expect(discardLotAction(formData)).rejects.toThrow(
+      `REDIRECT:/app/items/${ids.item}?success=%E6%89%B9%E6%AC%A1%E5%B7%B2%E4%B8%A2%E5%BC%83%E5%B9%B6%E8%AE%B0%E5%BD%95%E6%B5%81%E6%B0%B4`,
+    );
+
+    const [discardedLot] = await mocks.state.db!
+      .select({
+        id: stockLots.id,
+        currentQuantity: stockLots.currentQuantity,
+        status: stockLots.status,
+      })
+      .from(stockLots)
+      .where(eq(stockLots.id, ids.secondLot));
+    expect(discardedLot).toMatchObject({
+      id: ids.secondLot,
+      status: "discarded",
+    });
+    expectDecimal(discardedLot.currentQuantity, "0");
+
+    const movements = await mocks.state.db!
+      .select()
+      .from(stockMovements)
+      .where(eq(stockMovements.stockLotId, ids.secondLot));
+    expect(movements).toHaveLength(1);
+    expect(movements[0]).toMatchObject({
+      householdId: ids.household,
+      itemId: ids.item,
+      stockLotId: ids.secondLot,
+      type: "discard",
+      unit: "罐",
+      actorUserId: ids.user,
+      note: "过期丢弃",
+      metadata: { beforeQuantity: "4.000", reason: "过期丢弃" },
+    });
+    expectDecimal(movements[0]?.quantity, "4");
   });
 });
 

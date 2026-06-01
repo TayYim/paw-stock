@@ -141,4 +141,63 @@ describe("notification worker generation", () => {
       },
     ]);
   });
+
+  it("does not generate stock notifications for soft-deleted items", async () => {
+    mocks.state.selectResults = [
+      [
+        {
+          id: ids.household,
+          timezone: "Asia/Tokyo",
+          expirationWarningDays: 30,
+          lowStockNotificationEnabled: true,
+          expirationNotificationEnabled: true,
+        },
+      ],
+      [
+        {
+          id: ids.lowItem,
+          householdId: ids.household,
+          name: "已删除冻干",
+          active: true,
+          deletedAt: new Date("2026-06-01T00:00:00Z"),
+          defaultUnit: "袋",
+          lowStockThreshold: "3",
+        },
+      ],
+      [],
+      [],
+      [
+        {
+          id: ids.trackedItem,
+          householdId: ids.household,
+          name: "已删除罐头",
+          active: true,
+          deletedAt: new Date("2026-06-01T00:00:00Z"),
+          defaultUnit: "罐",
+          trackExpiration: true,
+        },
+      ],
+      [
+        {
+          id: ids.expiredLot,
+          householdId: ids.household,
+          itemId: ids.trackedItem,
+          currentQuantity: "1",
+          unit: "罐",
+          status: "active",
+          expirationDate: "2026-05-30",
+        },
+      ],
+    ];
+
+    const summary = await generateStockNotifications(new Date("2026-06-01T00:00:00Z"));
+
+    expect(summary).toEqual({
+      households: 1,
+      lowStockNotifications: 0,
+      expiringNotifications: 0,
+      expiredNotifications: 0,
+    });
+    expect(mocks.state.insertedValues).toEqual([]);
+  });
 });

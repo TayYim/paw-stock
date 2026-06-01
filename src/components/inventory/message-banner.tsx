@@ -32,6 +32,7 @@ export async function readRouteMessage(
     selectedItemId: firstParam(params.itemId),
     barcode: firstParam(params.barcode),
     shoppingListItemId: firstParam(params.shoppingListItemId),
+    itemQuery: firstParam(params.itemQuery),
   };
 }
 

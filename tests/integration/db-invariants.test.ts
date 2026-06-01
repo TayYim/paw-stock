@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -14,11 +14,6 @@ import {
   user,
 } from "@/db/schema";
 import * as schema from "@/db/schema";
-
-const migrationSql = readFileSync(
-  new URL("../../src/db/migrations/0000_youthful_storm.sql", import.meta.url),
-  "utf8",
-);
 
 const ids = {
   householdA: "00000000-0000-4000-8000-000000000001",
@@ -244,10 +239,50 @@ describe("database-backed invariants", () => {
       /stock_movements_household_item_lot_fk|23503/i,
     );
   });
+
+  it("rejects hard deletion of stock lots and stock movements", async () => {
+    await seedInventoryBase();
+    await db.insert(stockLots).values({
+      id: ids.lotA,
+      householdId: ids.householdA,
+      itemId: ids.itemA,
+      initialQuantity: "1",
+      currentQuantity: "1",
+      unit: "can",
+      receivedDate: "2026-05-31",
+    });
+    const [movement] = await db
+      .insert(stockMovements)
+      .values({
+        householdId: ids.householdA,
+        itemId: ids.itemA,
+        stockLotId: ids.lotA,
+        type: "inbound",
+        quantity: "1",
+        unit: "can",
+        actorUserId: ids.userA,
+      })
+      .returning({ id: stockMovements.id });
+
+    await expectDatabaseRejection(
+      db.delete(stockMovements).where(eq(stockMovements.id, movement.id)),
+      /inventory_history_hard_delete_forbidden|23514/i,
+    );
+
+    await expectDatabaseRejection(
+      db.delete(stockLots).where(eq(stockLots.id, ids.lotA)),
+      /inventory_history_hard_delete_forbidden|23514/i,
+    );
+  });
 });
 
 function migrationStatements() {
-  return migrationSql
+  const migrationsDir = new URL("../../src/db/migrations/", import.meta.url);
+  return readdirSync(migrationsDir)
+    .filter((file) => file.endsWith(".sql"))
+    .sort()
+    .map((file) => readFileSync(new URL(file, migrationsDir), "utf8"))
+    .join("\n--> statement-breakpoint\n")
     .split("--> statement-breakpoint")
     .map((statement) => statement.trim())
     .filter(Boolean);

@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import {
   buildUploadRelativePath,
   validateImageUpload,
+  validateImageUploadMetadata,
   type UploadTarget,
 } from "@/app/api/upload/helpers";
 
@@ -24,6 +25,14 @@ export async function saveImageUpload(input: {
   target: UploadTarget;
   file: File;
 }): Promise<SavedUpload> {
+  const metadata = validateImageUploadMetadata({
+    declaredType: input.file.type,
+    size: input.file.size,
+  });
+  if (!metadata.ok) {
+    throw new Error(metadata.error);
+  }
+
   const bytes = new Uint8Array(await input.file.arrayBuffer());
   const validation = validateImageUpload({
     declaredType: input.file.type,

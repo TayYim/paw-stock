@@ -1,5 +1,6 @@
 "use server";
 
+import Decimal from "decimal.js";
 import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,6 +20,12 @@ const optionalUuid = z.preprocess(
   (value) => (typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined),
   z.string().uuid().optional(),
 );
+const optionalIsoDateString = (message: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .refine((value) => !value || isStrictIsoDate(value), message);
 const healthEventTypes = [
   "vomit",
   "soft_stool",
@@ -38,6 +45,38 @@ const optionalHealthSeverity = z
   .trim()
   .transform((value) => (value.length > 0 ? value : undefined))
   .pipe(z.enum(["low", "medium", "high"]).optional());
+const occurredAtString = z
+  .string()
+  .trim()
+  .min(1, "请选择发生时间")
+  .refine((value) => !Number.isNaN(new Date(value).getTime()), "请输入有效发生时间");
+const optionalWeightKg = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value, ctx) => {
+    if (!value) return null;
+
+    let decimal: Decimal;
+    try {
+      decimal = new Decimal(value);
+    } catch {
+      ctx.addIssue({ code: "custom", message: "体重必须是有效数字" });
+      return z.NEVER;
+    }
+
+    if (!decimal.isFinite()) {
+      ctx.addIssue({ code: "custom", message: "体重必须是有效数字" });
+      return z.NEVER;
+    }
+
+    if (decimal.lt(0)) {
+      ctx.addIssue({ code: "custom", message: "体重不能为负数" });
+      return z.NEVER;
+    }
+
+    return decimal.toString();
+  });
 
 export async function createCatAction(formData: FormData) {
   const context = await requireUserContext();
@@ -151,7 +190,7 @@ export async function upsertPreferenceAction(formData: FormData) {
       preferenceLabel: z.enum(["love", "like", "neutral", "dislike", "refuse", "unknown"]),
       reactionTags: z.string().trim().optional(),
       suspectedProblem: z.string().optional(),
-      lastObservedAt: z.string().trim().optional(),
+      lastObservedAt: optionalIsoDateString("请输入有效观察日期"),
       notes: z.string().trim().optional(),
     }),
     formData,
@@ -161,12 +200,24 @@ export async function upsertPreferenceAction(formData: FormData) {
     const [cat] = await tx
       .select({ id: cats.id })
       .from(cats)
-      .where(and(eq(cats.id, values.catId), eq(cats.householdId, context.household.id)))
+      .where(
+        and(
+          eq(cats.id, values.catId),
+          eq(cats.householdId, context.household.id),
+          isNull(cats.deletedAt),
+        ),
+      )
       .limit(1);
     const [item] = await tx
       .select({ id: items.id })
       .from(items)
-      .where(and(eq(items.id, values.itemId), eq(items.householdId, context.household.id)))
+      .where(
+        and(
+          eq(items.id, values.itemId),
+          eq(items.householdId, context.household.id),
+          isNull(items.deletedAt),
+        ),
+      )
       .limit(1);
     if (!cat || !item) throw new Error("猫咪或物品不存在");
 
@@ -214,7 +265,7 @@ export async function createHealthEventAction(formData: FormData) {
       catId: uuidString,
       eventType: z.enum(healthEventTypes),
       severity: optionalHealthSeverity,
-      occurredAt: z.string().trim().min(1, "请选择发生时间"),
+      occurredAt: occurredAtString,
       relatedItemId: optionalUuid,
       relatedStockMovementId: optionalUuid,
       title: z.string().trim().min(1, "请输入标题"),
@@ -235,7 +286,13 @@ export async function createHealthEventAction(formData: FormData) {
     const [cat] = await tx
       .select({ id: cats.id })
       .from(cats)
-      .where(and(eq(cats.id, values.catId), eq(cats.householdId, context.household.id)))
+      .where(
+        and(
+          eq(cats.id, values.catId),
+          eq(cats.householdId, context.household.id),
+          isNull(cats.deletedAt),
+        ),
+      )
       .limit(1);
     if (!cat) throw new Error("猫咪不存在或无权访问");
 
@@ -245,7 +302,13 @@ export async function createHealthEventAction(formData: FormData) {
       const [item] = await tx
         .select({ id: items.id })
         .from(items)
-        .where(and(eq(items.id, relatedItemId), eq(items.householdId, context.household.id)))
+        .where(
+          and(
+            eq(items.id, relatedItemId),
+            eq(items.householdId, context.household.id),
+            isNull(items.deletedAt),
+          ),
+        )
         .limit(1);
       if (!item) throw new Error("关联物品不存在或无权访问");
     }
@@ -307,7 +370,7 @@ export async function updateHealthEventAction(formData: FormData) {
       healthEventId: uuidString,
       eventType: z.enum(healthEventTypes),
       severity: optionalHealthSeverity,
-      occurredAt: z.string().trim().min(1, "请选择发生时间"),
+      occurredAt: occurredAtString,
       relatedItemId: optionalUuid,
       relatedStockMovementId: optionalUuid,
       title: z.string().trim().min(1, "请输入标题"),
@@ -336,6 +399,19 @@ export async function updateHealthEventAction(formData: FormData) {
       .limit(1);
     if (!existing) throw new Error("健康事件不存在或无权访问");
 
+    const [eventCat] = await tx
+      .select({ id: cats.id })
+      .from(cats)
+      .where(
+        and(
+          eq(cats.id, existing.catId),
+          eq(cats.householdId, context.household.id),
+          isNull(cats.deletedAt),
+        ),
+      )
+      .limit(1);
+    if (!eventCat) throw new Error("健康事件不存在或无权访问");
+
     const customFields = await parseAndValidateCustomFields(
       context.household.id,
       "health_event",
@@ -349,7 +425,13 @@ export async function updateHealthEventAction(formData: FormData) {
       const [item] = await tx
         .select({ id: items.id })
         .from(items)
-        .where(and(eq(items.id, relatedItemId), eq(items.householdId, context.household.id)))
+        .where(
+          and(
+            eq(items.id, relatedItemId),
+            eq(items.householdId, context.household.id),
+            isNull(items.deletedAt),
+          ),
+        )
         .limit(1);
       if (!item) throw new Error("关联物品不存在或无权访问");
     }
@@ -439,10 +521,10 @@ function parseCatForm(formData: FormData) {
     z.object({
       name: z.string().trim().min(1, "请输入猫咪名字"),
       photoPath: z.string().trim().optional(),
-      birthDate: z.string().trim().optional(),
+      birthDate: optionalIsoDateString("请输入有效生日"),
       sex: z.enum(["unknown", "male", "female"]),
       neutered: z.string().optional(),
-      weightKg: z.string().trim().optional(),
+      weightKg: optionalWeightKg,
       currentStatus: z.enum(["normal", "watch", "sick", "recovering", "other"]),
       medicalSummary: z.string().trim().optional(),
       notes: z.string().trim().optional(),
@@ -456,7 +538,7 @@ function parseCatForm(formData: FormData) {
     birthDate: emptyToNull(values.birthDate),
     sex: values.sex,
     neutered: values.neutered === "on",
-    weightKg: emptyToNull(values.weightKg),
+    weightKg: values.weightKg,
     currentStatus: values.currentStatus,
     medicalSummary: emptyToNull(values.medicalSummary),
     notes: emptyToNull(values.notes),
@@ -513,4 +595,10 @@ function splitTags(value: string | undefined) {
 
 function emptyToNull(value: string | undefined) {
   return value && value.trim().length > 0 ? value.trim() : null;
+}
+
+function isStrictIsoDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }

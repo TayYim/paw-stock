@@ -89,6 +89,24 @@ describe("upload API route", () => {
     mocks.state.selectResult = [];
     await expect(POST(uploadRequest())).resolves.toMatchObject({ status: 404 });
   });
+
+  it("rejects oversized upload requests before parsing multipart data", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/upload", {
+        method: "POST",
+        headers: {
+          "content-length": String(6 * 1024 * 1024),
+          "content-type": "multipart/form-data; boundary=paw-stock-test",
+        },
+        body: "this body should not be parsed",
+      }) as Parameters<typeof POST>[0],
+    );
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toEqual({ error: "图片不能超过 5MB" });
+    expect(mocks.db.select).not.toHaveBeenCalled();
+    expect(mocks.saveImageUpload).not.toHaveBeenCalled();
+  });
 });
 
 function uploadRequest() {

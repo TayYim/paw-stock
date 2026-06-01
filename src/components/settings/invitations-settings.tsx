@@ -7,10 +7,11 @@ import {
   formatDate,
   inputClass,
 } from "@/components/settings/app-ui";
+import { CopyInvitationCodeButton } from "@/components/settings/copy-invitation-code-button";
 import { createInvitationAction, revokeInvitationAction } from "@/server/actions/settings";
 
 const roleLabels = {
-  owner: "Owner",
+  owner: "屋主",
   admin: "管理员",
   member: "成员",
   viewer: "只读",
@@ -79,7 +80,7 @@ export function InvitationsSettings({
         </Card>
       ) : null}
       {invitations.length === 0 ? (
-        <EmptyState title="暂无邀请码" body="Owner 或管理员可以生成一次性邀请码邀请成员加入家庭。" />
+        <EmptyState title="暂无邀请码" body="屋主或管理员可以生成一次性邀请码邀请成员加入家庭。" />
       ) : (
         <div className="grid gap-3">
           {invitations.map((invitation) => {
@@ -88,7 +89,7 @@ export function InvitationsSettings({
             return (
               <Card key={invitation.id}>
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono text-lg font-bold tracking-wider text-slate-950">
                       {invitation.code}
                     </p>
@@ -99,6 +100,9 @@ export function InvitationsSettings({
                   <Pill tone={inactive ? "slate" : "green"}>
                     {invitation.usedAt ? "已使用" : expired ? "已过期" : "可使用"}
                   </Pill>
+                </div>
+                <div className="mt-3">
+                  <CopyInvitationCodeButton code={invitation.code} />
                 </div>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   创建人：{invitation.createdByName}（{invitation.createdByEmail}） · 创建：

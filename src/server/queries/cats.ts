@@ -199,7 +199,7 @@ export async function getCatDetailPageData(catId: string) {
   const [cat] = await db
     .select()
     .from(cats)
-    .where(and(eq(cats.id, catId), eq(cats.householdId, context.household.id), isNull(cats.deletedAt)))
+    .where(and(eq(cats.id, catId), eq(cats.householdId, context.household.id)))
     .limit(1);
 
   if (!cat) {
@@ -299,6 +299,7 @@ export async function getCatDetailPageData(catId: string) {
       .limit(10),
     getCustomFields(context.household.id, "cat"),
   ]);
+  const catIsDeleted = cat.deletedAt !== null;
 
   return {
     context,
@@ -307,11 +308,11 @@ export async function getCatDetailPageData(catId: string) {
     healthEvents: events,
     movements,
     customFields,
-    canUpdate: can(context.role, "cats:update"),
-    canDelete: can(context.role, "cats:delete"),
-    canManagePreferences: can(context.role, "preferences:upsert"),
-    canManageHealth: can(context.role, "health:update"),
-    canCreateHealth: can(context.role, "health:create"),
+    canUpdate: !catIsDeleted && can(context.role, "cats:update"),
+    canDelete: !catIsDeleted && can(context.role, "cats:delete"),
+    canManagePreferences: !catIsDeleted && can(context.role, "preferences:upsert"),
+    canManageHealth: !catIsDeleted && can(context.role, "health:update"),
+    canCreateHealth: !catIsDeleted && can(context.role, "health:create"),
   };
 }
 

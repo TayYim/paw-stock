@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { auth } from "../lib/auth";
 import { db, pool } from "./client";
@@ -55,6 +55,7 @@ async function main() {
 
 async function clearAllSeededData() {
   await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('paw_stock.allow_history_delete', 'on', true)`);
     await tx.delete(notifications);
     await tx.delete(healthEvents);
     await tx.delete(shoppingListItems);

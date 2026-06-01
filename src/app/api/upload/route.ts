@@ -9,7 +9,9 @@ import { saveImageUpload } from "@/server/uploads";
 
 import {
   getUploadPermission,
+  isUploadRequestTooLarge,
   parseUploadTarget,
+  uploadTooLargeError,
   type UploadTarget,
 } from "./helpers";
 
@@ -24,6 +26,10 @@ export async function POST(request: NextRequest) {
   const context = await getUserContext();
   if (!context) {
     return json({ error: "请先登录" }, 401);
+  }
+
+  if (isUploadRequestTooLarge(request.headers.get("content-length"))) {
+    return json({ error: uploadTooLargeError() }, 413);
   }
 
   let formData: FormData;

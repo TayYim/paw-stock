@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { EyeOff, Loader2, LogIn, UserPlus } from "lucide-react";
+import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,23 +12,43 @@ import { cn } from "@/components/ui/utils";
 import { authClient } from "@/lib/auth-client";
 
 type Mode = "login" | "register";
+type LoginFormValues = {
+  name?: string;
+  email: string;
+  password: string;
+  invitationCode?: string;
+};
+
+const subscribeToHydration = () => () => {};
+
+function useHydrated() {
+  return useSyncExternalStore(subscribeToHydration, () => true, () => false);
+}
 
 export function LoginClient() {
   const router = useRouter();
+  const mounted = useHydrated();
   const [mode, setMode] = useState<Mode>("login");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const form = useForm<LoginFormValues>({
+    shouldUnregister: true,
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      invitationCode: "",
+    },
+  });
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(values: LoginFormValues) {
     setPending(true);
     setMessage(null);
 
-    const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") || "").trim();
-    const password = String(formData.get("password") || "");
-    const name = String(formData.get("name") || "").trim();
-    const invitationCode = String(formData.get("invitationCode") || "").trim();
+    const email = values.email.trim();
+    const password = values.password;
+    const name = values.name?.trim() ?? "";
+    const invitationCode = values.invitationCode?.trim() ?? "";
 
     try {
       if (mode === "login") {
@@ -69,12 +90,14 @@ export function LoginClient() {
       <div className="grid grid-cols-2 rounded-2xl bg-zinc-100 p-1">
         <button
           type="button"
+          disabled={!mounted}
           onClick={() => {
             setMode("login");
             setMessage(null);
+            form.clearErrors();
           }}
           className={cn(
-            "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition",
+            "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70",
             mode === "login" ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-500",
           )}
         >
@@ -83,12 +106,14 @@ export function LoginClient() {
         </button>
         <button
           type="button"
+          disabled={!mounted}
           onClick={() => {
             setMode("register");
             setMessage(null);
+            form.clearErrors();
           }}
           className={cn(
-            "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition",
+            "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70",
             mode === "register" ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-500",
           )}
         >
@@ -97,17 +122,23 @@ export function LoginClient() {
         </button>
       </div>
 
-      <form className="mt-5" onSubmit={handleSubmit}>
+      <form className="mt-5" onSubmit={form.handleSubmit(handleSubmit)}>
         <FormStack>
           {mode === "register" ? (
             <FormField label="昵称">
-              <TextInput name="name" type="text" autoComplete="name" required placeholder="例如：Tay" />
+              <TextInput
+                {...form.register("name", { required: mode === "register" })}
+                type="text"
+                autoComplete="name"
+                required
+                placeholder="例如：Tay"
+              />
             </FormField>
           ) : null}
 
           <FormField label="邮箱">
             <TextInput
-              name="email"
+              {...form.register("email", { required: true })}
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -119,7 +150,7 @@ export function LoginClient() {
           <FormField label="密码">
             <div className="relative">
               <TextInput
-                name="password"
+                {...form.register("password", { required: true, minLength: 8 })}
                 type="password"
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 minLength={8}
@@ -135,9 +166,9 @@ export function LoginClient() {
           </FormField>
 
           {mode === "register" ? (
-            <FormField label="邀请码" hint="没有邀请码时会创建新的家庭空间。">
+            <FormField label="邀请码" hint="首个用户可不填；已有家庭空间时请使用屋主或管理员提供的邀请码。">
               <TextInput
-                name="invitationCode"
+                {...form.register("invitationCode")}
                 type="text"
                 autoCapitalize="characters"
                 placeholder="可选"
@@ -151,7 +182,7 @@ export function LoginClient() {
             </p>
           ) : null}
 
-          <Button type="submit" size="lg" fullWidth disabled={pending}>
+          <Button type="submit" size="lg" fullWidth disabled={pending || !mounted}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             {mode === "login" ? "登录 Paw Stock" : "创建账户"}
           </Button>

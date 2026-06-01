@@ -35,6 +35,7 @@ export default async function ConsumePage({
         items={items}
         cats={cats}
         selectedItemId={message.selectedItemId}
+        itemQuery={message.itemQuery}
         permissions={permissions}
         formErrorField={message.field}
         formErrorMessage={message.error}

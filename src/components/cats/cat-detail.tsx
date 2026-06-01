@@ -35,6 +35,7 @@ type CatDetailRecord = {
   medicalSummary: string | null;
   notes: string | null;
   customFields: Record<string, unknown>;
+  deletedAt: Date | null;
 };
 
 type PreferenceRecord = {
@@ -103,6 +104,8 @@ export function CatDetail({
   canManageHealth,
   canCreateHealth,
 }: Props) {
+  const isDeleted = cat.deletedAt !== null;
+
   return (
     <div className="grid gap-4">
       <Card>
@@ -116,10 +119,18 @@ export function CatDetail({
               </p>
             </div>
           </div>
-          <Pill tone={statusTones[cat.currentStatus ?? "normal"]}>
-            {statusLabels[cat.currentStatus ?? "normal"]}
-          </Pill>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {isDeleted ? <Pill tone="slate">已软删除</Pill> : null}
+            <Pill tone={statusTones[cat.currentStatus ?? "normal"]}>
+              {statusLabels[cat.currentStatus ?? "normal"]}
+            </Pill>
+          </div>
         </div>
+        {isDeleted ? (
+          <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm font-medium leading-6 text-slate-600">
+            该档案已软删除，历史偏好、健康事件和消耗记录仅供查看。
+          </p>
+        ) : null}
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
           <Info label="生日" value={formatDate(cat.birthDate)} />
           <Info label="体重" value={cat.weightKg ? `${cat.weightKg} kg` : "未填写"} />

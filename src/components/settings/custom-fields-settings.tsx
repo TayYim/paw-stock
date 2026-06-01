@@ -108,6 +108,36 @@ function CustomFieldForm({ field, compact = false }: { field?: CustomFieldRecord
           <textarea className={textareaClass} name="options" defaultValue={optionsText(field?.options)} />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Field label="评分最小值">
+            <input
+              className={inputClass}
+              type="number"
+              name="ratingMin"
+              step="any"
+              defaultValue={ratingOption(field?.options, "min", 1)}
+            />
+          </Field>
+          <Field label="评分最大值">
+            <input
+              className={inputClass}
+              type="number"
+              name="ratingMax"
+              step="any"
+              defaultValue={ratingOption(field?.options, "max", 5)}
+            />
+          </Field>
+          <Field label="评分步长">
+            <input
+              className={inputClass}
+              type="number"
+              name="ratingStep"
+              min="0.01"
+              step="any"
+              defaultValue={ratingOption(field?.options, "step", 1)}
+            />
+          </Field>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="排序">
             <input
               className={inputClass}
@@ -162,4 +192,13 @@ function ReadOnlyField({ field }: { field: CustomFieldRecord }) {
 function optionsText(options: Record<string, unknown> | null | undefined) {
   const choices = options?.choices;
   return Array.isArray(choices) ? choices.join("\n") : "";
+}
+
+function ratingOption(
+  options: Record<string, unknown> | null | undefined,
+  key: "min" | "max" | "step",
+  fallback: number,
+) {
+  const value = options?.[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }

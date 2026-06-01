@@ -1,5 +1,4 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { count } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";
 
@@ -8,6 +7,7 @@ import * as dbSchema from "@/db/schema";
 import { householdMembers, households } from "@/db/schema";
 import { env } from "@/lib/env";
 import { acceptInvitationForUser, assertInvitationCanBeUsed } from "@/lib/invitations";
+import { assertHouseholdCreationSignupAllowed } from "@/lib/signup-policy";
 
 export const auth = betterAuth({
   appName: "Paw Stock",
@@ -25,9 +25,12 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
       const invitationCode = getInvitationCode(ctx.body);
-      if (!invitationCode) return;
+      if (invitationCode) {
+        await assertInvitationCanBeUsed(invitationCode);
+        return;
+      }
 
-      await assertInvitationCanBeUsed(invitationCode);
+      await assertHouseholdCreationSignupAllowed();
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
@@ -44,14 +47,10 @@ export const auth = betterAuth({
       }
 
       await db.transaction(async (tx) => {
-        const [{ memberCount }] = await tx.select({ memberCount: count() }).from(householdMembers);
         const [household] = await tx
           .insert(households)
           .values({
-            name:
-              memberCount === 0
-                ? "Paw Stock 家庭"
-                : `${signedUpUser.name || signedUpUser.email} 的家庭`,
+            name: "Paw Stock 家庭",
           })
           .returning();
 

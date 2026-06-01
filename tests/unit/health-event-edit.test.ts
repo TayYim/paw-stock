@@ -72,6 +72,7 @@ describe("health event edit action", () => {
     mocks.state.capturedUpdate = undefined;
     mocks.state.selectResults = [
       [{ catId: ids.cat, relatedItemId: null, customFields: { inactiveAppetite: "历史" } }],
+      [{ id: ids.cat }],
       [{ id: ids.movement, itemId: ids.item, catId: ids.cat, type: "consume" }],
     ];
     mocks.state.updateResult = [{ catId: ids.cat, relatedItemId: ids.item }];
@@ -124,6 +125,7 @@ describe("health event edit action", () => {
   it("rejects a related item that is not visible in the current household", async () => {
     mocks.state.selectResults = [
       [{ catId: ids.cat, relatedItemId: null }],
+      [{ id: ids.cat }],
       [],
     ];
     const formData = new FormData();
@@ -146,6 +148,7 @@ describe("health event edit action", () => {
   it("rejects a related stock movement that is not a consumption record", async () => {
     mocks.state.selectResults = [
       [{ catId: ids.cat, relatedItemId: null }],
+      [{ id: ids.cat }],
       [{ id: ids.movement, itemId: ids.item, catId: ids.cat, type: "inbound" }],
     ];
     const formData = baseEditFormData();
@@ -159,6 +162,7 @@ describe("health event edit action", () => {
   it("rejects a related stock movement for another cat", async () => {
     mocks.state.selectResults = [
       [{ catId: ids.cat, relatedItemId: null }],
+      [{ id: ids.cat }],
       [{ id: ids.movement, itemId: ids.item, catId: ids.otherCat, type: "consume" }],
     ];
     const formData = baseEditFormData();
@@ -166,6 +170,16 @@ describe("health event edit action", () => {
 
     await expect(updateHealthEventAction(formData)).rejects.toThrow("关联消耗记录不属于该猫咪");
 
+    expect(mocks.state.capturedUpdate).toBeUndefined();
+  });
+
+  it("rejects invalid occurrence dates before loading records", async () => {
+    const formData = baseEditFormData();
+    formData.set("occurredAt", "not-a-date");
+
+    await expect(updateHealthEventAction(formData)).rejects.toThrow("请输入有效发生时间");
+
+    expect(mocks.db.transaction).not.toHaveBeenCalled();
     expect(mocks.state.capturedUpdate).toBeUndefined();
   });
 });

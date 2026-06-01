@@ -132,6 +132,34 @@ describe("export API route with a real database", () => {
     expect(csv).not.toContain("B Food");
     expect(csv).not.toContain(ids.householdB);
   });
+
+  it("exports full CSV rows only for the active household across all supported tables", async () => {
+    const response = await GET(request("format=csv"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toContain("text/csv");
+
+    const csv = await response.text();
+    expect(csv).toContain("cats");
+    expect(csv).toContain("items");
+    expect(csv).toContain("stock_lots");
+    expect(csv).toContain("stock_movements");
+    expect(csv).toContain("cat_item_preferences");
+    expect(csv).toContain("health_events");
+    expect(csv).toContain("A Cat");
+    expect(csv).toContain("A Food");
+    expect(csv).toContain(ids.lotA);
+    expect(csv).toContain(ids.movementA);
+    expect(csv).toContain(ids.preferenceA);
+    expect(csv).toContain("A Checkup");
+    expect(csv).not.toContain("B Cat");
+    expect(csv).not.toContain("B Food");
+    expect(csv).not.toContain(ids.lotB);
+    expect(csv).not.toContain(ids.movementB);
+    expect(csv).not.toContain(ids.preferenceB);
+    expect(csv).not.toContain("B Checkup");
+    expect(csv).not.toContain(ids.householdB);
+  });
 });
 
 function migrationStatements() {

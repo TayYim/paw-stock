@@ -1,4 +1,5 @@
-import { ClipboardCheck, MinusCircle, PackagePlus } from "lucide-react";
+import Link from "next/link";
+import { ClipboardCheck, MinusCircle, PackagePlus, Search } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { CustomFieldsEditor } from "@/components/settings/custom-fields-editor";
@@ -46,7 +47,7 @@ export function InboundForm({
   const selectedItem = items.find((item) => item.id === selectedItemId) ?? items[0];
 
   if (!permissions.canInbound) {
-    return <ReadOnlyNotice title="当前账号只能查看" description="viewer 无法执行入库操作，请联系屋主或管理员调整权限。" />;
+    return <ReadOnlyNotice title="当前账号只能查看" description="只读账号无法执行入库操作，请联系屋主或管理员调整权限。" />;
   }
 
   if (items.length === 0) {
@@ -146,6 +147,7 @@ export function ConsumeForm({
   items,
   cats,
   selectedItemId,
+  itemQuery,
   permissions,
   formErrorField,
   formErrorMessage,
@@ -153,79 +155,161 @@ export function ConsumeForm({
   items: InventoryItemCard[];
   cats: CatOption[];
   selectedItemId?: string;
+  itemQuery?: string;
   permissions: InventoryPermissionFlags;
   formErrorField?: string;
   formErrorMessage?: string;
 }) {
   if (!permissions.canConsume) {
-    return <ReadOnlyNotice title="当前账号只能查看" description="viewer 无法记录消耗，请联系屋主或管理员调整权限。" />;
+    return <ReadOnlyNotice title="当前账号只能查看" description="只读账号无法记录消耗，请联系屋主或管理员调整权限。" />;
   }
 
   if (items.length === 0) {
     return <ReadOnlyNotice title="没有可消耗库存" description="当前没有正数库存，请先记录入库。" />;
   }
 
+  const visibleItems = filterConsumeItems(items, itemQuery, selectedItemId);
+  const selectedItem = visibleItems.find((item) => item.id === selectedItemId) ?? visibleItems[0];
+
   return (
-    <form action={consumeAction} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
-          <MinusCircle className="size-5" />
-        </span>
-        <div>
-          <h2 className="text-base font-bold text-slate-950">记录消耗</h2>
-          <p className="text-sm text-slate-500">系统会按先到期先扣减，避免库存扣成负数。</p>
-        </div>
-      </div>
+    <div className="grid gap-3">
+      <ConsumeItemSearch itemQuery={itemQuery} resultCount={visibleItems.length} />
+      {visibleItems.length === 0 ? (
+        <ReadOnlyNotice title="没有匹配物品" description="换一个名称、品牌或条码搜索，或清除搜索条件后再记录消耗。" />
+      ) : (
+        <form action={consumeAction} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
+              <MinusCircle className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-slate-950">记录消耗</h2>
+              <p className="text-sm text-slate-500">系统会按先到期先扣减，避免库存扣成负数。</p>
+            </div>
+          </div>
 
-      <div className="mt-5 grid gap-4">
-        <FormField label="消耗物品" error={fieldError("itemId", formErrorField, formErrorMessage)}>
-          <select name="itemId" defaultValue={selectedItemId ?? items[0]?.id} required className={fieldClass}>
-            {items.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}（剩余 {formatQuantity(item.totalQuantity, item.defaultUnit)}）
-              </option>
-            ))}
-          </select>
-        </FormField>
+          <div className="mt-5 grid gap-4">
+            <FormField label="消耗物品" error={fieldError("itemId", formErrorField, formErrorMessage)}>
+              <select name="itemId" defaultValue={selectedItem?.id} required className={fieldClass}>
+                {visibleItems.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}（剩余 {formatQuantity(item.totalQuantity, item.defaultUnit)}）
+                  </option>
+                ))}
+              </select>
+            </FormField>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <FormField label="数量" error={fieldError("quantity", formErrorField, formErrorMessage)}>
-            <input
-              name="quantity"
-              inputMode="decimal"
-              placeholder="例如 1"
-              required
-              className={fieldClass}
-            />
-          </FormField>
-          <FormField label="关联猫咪">
-            <select name="catId" defaultValue="" className={fieldClass}>
-              <option value="">不关联猫咪</option>
-              {cats.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormField label="数量" error={fieldError("quantity", formErrorField, formErrorMessage)}>
+                <input
+                  name="quantity"
+                  inputMode="decimal"
+                  placeholder="例如 1"
+                  required
+                  className={fieldClass}
+                />
+              </FormField>
+              <FormField label="关联猫咪">
+                <select name="catId" defaultValue="" className={fieldClass}>
+                  <option value="">不关联猫咪</option>
+                  {cats.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            </div>
 
-        <FormField label="备注">
-          <textarea
-            name="note"
-            rows={3}
-            placeholder="例如：早餐吃完、开了一罐、丢掉剩余半袋"
-            className={`${fieldClass} resize-none py-3`}
+            <FormField label="备注">
+              <textarea
+                name="note"
+                rows={3}
+                placeholder="例如：早餐吃完、开了一罐、丢掉剩余半袋"
+                className={`${fieldClass} resize-none py-3`}
+              />
+            </FormField>
+
+            <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-base font-semibold text-white">
+              <ClipboardCheck className="size-5" />
+              确认扣减
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function ConsumeItemSearch({
+  itemQuery,
+  resultCount,
+}: {
+  itemQuery?: string;
+  resultCount: number;
+}) {
+  return (
+    <form action="/app/consume" className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+      <label className="grid gap-2 text-sm font-semibold text-slate-700">
+        <span>搜索物品</span>
+        <span className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            name="itemQuery"
+            defaultValue={itemQuery ?? ""}
+            placeholder="名称、品牌、规格、分类、条码"
+            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-base text-slate-950 outline-none focus:border-slate-400"
           />
-        </FormField>
-
-        <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-base font-semibold text-white">
-          <ClipboardCheck className="size-5" />
-          确认扣减
-        </button>
+        </span>
+      </label>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold text-slate-500">{resultCount} 个可消耗物品</span>
+        <div className="flex gap-2">
+          {itemQuery ? (
+            <Link
+              href="/app/consume"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
+            >
+              清除
+            </Link>
+          ) : null}
+          <button className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-3 text-sm font-semibold text-white">
+            搜索
+          </button>
+        </div>
       </div>
     </form>
   );
+}
+
+function filterConsumeItems(items: InventoryItemCard[], query: string | undefined, selectedItemId: string | undefined) {
+  const normalizedQuery = normalizeSearchText(query);
+  const filtered = normalizedQuery
+    ? items.filter((item) => matchesConsumeItem(item, normalizedQuery))
+    : items;
+
+  if (!selectedItemId || filtered.some((item) => item.id === selectedItemId)) {
+    return filtered;
+  }
+
+  const selectedItem = items.find((item) => item.id === selectedItemId);
+  return selectedItem ? [selectedItem, ...filtered] : filtered;
+}
+
+function matchesConsumeItem(item: InventoryItemCard, normalizedQuery: string) {
+  return [
+    item.name,
+    item.brand,
+    item.spec,
+    item.categoryName,
+    item.firstBarcode,
+    ...item.barcodeCodes,
+  ].some((value) => normalizeSearchText(value).includes(normalizedQuery));
+}
+
+function normalizeSearchText(value: string | null | undefined) {
+  return (value ?? "").trim().toLowerCase();
 }
 
 function ReadOnlyNotice({ title, description }: { title: string; description: string }) {

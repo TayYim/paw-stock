@@ -111,7 +111,7 @@ export default async function AppDashboardPage() {
               <h2 className="text-base font-semibold text-zinc-950">只读模式</h2>
               <p className="mt-1 text-sm leading-6 text-zinc-600">当前角色可以查看数据，写入操作已隐藏。</p>
             </div>
-            <Badge>viewer</Badge>
+            <Badge>只读</Badge>
           </div>
         </Card>
       )}

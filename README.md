@@ -69,6 +69,7 @@ docker compose exec app pnpm db:seed
 本地开发必需变量：
 
 - `DATABASE_URL`：PostgreSQL 连接字符串。
+- `PAW_STOCK_E2E_DATABASE_URL`：Playwright E2E 使用的隔离 PostgreSQL 数据库。`pnpm test:e2e` 会重建该数据库，不会清空 `DATABASE_URL` 指向的开发库。
 - `BETTER_AUTH_SECRET`：Better Auth 密钥，生产必须换成随机 32 字符以上字符串。
 - `BETTER_AUTH_URL`：认证服务 URL，例如 `https://paw.example.com`。
 - `APP_URL`：服务端信任的应用 URL。
@@ -89,6 +90,7 @@ Docker Compose 必需变量：
 
 - `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASSWORD`、`SMTP_FROM`：邮件提醒配置。配置后 worker 会把提醒邮件发送给 household 成员账号邮箱；未配置 SMTP 时，站内通知照常工作。
 - `NOTIFICATION_WORKER_INTERVAL_SECONDS`：worker 循环间隔。`0` 表示只运行一次。
+- `DOCKER_NOTIFICATION_WORKER_INTERVAL_SECONDS`：Docker Compose 中 worker 的循环间隔，默认 `86400`，即每天运行一次。
 - `SEED_DEMO_EMAIL`、`SEED_DEMO_PASSWORD`、`SEED_DEMO_NAME`：演示账号覆盖。
 
 不要提交真实 `.env` 或生产密钥。
@@ -141,7 +143,7 @@ pnpm test:e2e
 pnpm build
 ```
 
-最终发布前需要全部通过。关键 E2E 应覆盖登录、入库、消耗、防负库存、临期/过期、补货、权限隔离和 PWA 基础能力。
+最终发布前需要全部通过。`pnpm test:e2e` 使用本地 PostgreSQL，并会自动重建 `PAW_STOCK_E2E_DATABASE_URL` 指向的隔离测试库；请先按本地开发步骤启动 `postgres`。关键 E2E 应覆盖登录、入库、消耗、防负库存、临期/过期、补货、权限隔离和 PWA 基础能力。
 
 ## PWA 安装
 
@@ -160,7 +162,7 @@ pnpm build
 
 - `owner`：全部权限，管理成员、邀请码、导出、归档家庭数据和转移 owner。
 - `admin`：管理猫、物品、分类、位置、库存、健康事件、偏好和邀请码。
-- `member`：入库、消耗、记录健康事件和偏好、查看库存与补货清单。
+- `member`：入库、消耗、库存调整、记录健康事件和偏好、查看库存与补货清单。
 - `viewer`：只读。
 
 服务端会从当前 session 推导 household，不信任客户端提交的 `household_id`。

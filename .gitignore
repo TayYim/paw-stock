@@ -4,6 +4,8 @@
 .AppleDouble
 .LSOverride
 Icon?
+!public/icons/
+!public/icons/**
 ._*
 .Spotlight-V100/
 .Trashes/
@@ -58,3 +60,4 @@ test-results/
 *.tsbuildinfo
 .nyc_output/
 .tmp/
+.data/

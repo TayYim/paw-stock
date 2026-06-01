@@ -21,7 +21,7 @@ export default async function ShoppingPage({ searchParams }: PageProps) {
   return (
     <AppPageShell
       title="补货清单"
-      eyebrow="Shopping"
+      eyebrow="补货"
       description="把低库存、已用完、临期替换和手动购买计划集中管理。"
     >
       <FlashMessage success={params?.success} error={params?.error} />

@@ -301,6 +301,7 @@ export function LotCard({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {canOpenLot ? (
                 <form action={openLotAction}>
+                  <input type="hidden" name="itemId" value={lot.itemId} />
                   <input type="hidden" name="lotId" value={lot.id} />
                   <button className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
                     <PackageOpen className="size-4" />

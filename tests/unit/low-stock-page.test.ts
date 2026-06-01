@@ -48,6 +48,40 @@ describe("LowStockPage", () => {
     expect(html).not.toContain("加入补货清单");
     expect(html).not.toContain("暂不购买");
   });
+
+  it("submits out-of-stock reason when adding empty active items to the shopping list", async () => {
+    mocks.getLowStockPageData.mockResolvedValue({
+      context: {
+        user: { id: "user-a", email: "owner@example.test", name: "Owner" },
+        household: {
+          id: "00000000-0000-4000-8000-000000000001",
+          name: "猫屋",
+          timezone: "Asia/Shanghai",
+          expirationWarningDays: 30,
+        },
+        role: "owner",
+        availableHouseholds: [],
+      },
+      permissions: {
+        canInbound: true,
+        canConsume: true,
+        canAdjust: true,
+        canDiscard: true,
+        canManageItems: true,
+        canManageShopping: true,
+        isViewer: false,
+      },
+      items: [lowStockItem()],
+      summary: { lowStock: 1, outOfStock: 1 },
+    });
+
+    const html = renderToStaticMarkup(
+      await LowStockPage({ searchParams: Promise.resolve({}) }),
+    );
+
+    expect(html).toContain('name="lowStockReason"');
+    expect(html).toContain('value="out_of_stock"');
+  });
 });
 
 function lowStockItem(): InventoryItemCard {

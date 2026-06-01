@@ -22,7 +22,7 @@ type HouseholdSettings = {
 };
 
 const roleLabels = {
-  owner: "Owner",
+  owner: "屋主",
   admin: "管理员",
   member: "成员",
   viewer: "只读",
@@ -157,10 +157,29 @@ export function SettingsHome({
         )}
       </section>
 
+      <Card>
+        <h2 className="font-bold text-slate-950">系统信息</h2>
+        <dl className="mt-3 grid gap-2 text-sm text-slate-600">
+          <SystemInfoItem label="应用" value="Paw Stock｜猫用品管家" />
+          <SystemInfoItem label="数据库" value="自托管 PostgreSQL" />
+          <SystemInfoItem label="文件存储" value="本地上传 volume" />
+          <SystemInfoItem label="离线能力" value="PWA 应用壳和友好离线页" />
+        </dl>
+      </Card>
+
       <div className="grid grid-cols-2 gap-2">
         <PrimaryLink href="/app/cats">猫咪</PrimaryLink>
         <PrimaryLink href="/app/notifications">通知</PrimaryLink>
       </div>
+    </div>
+  );
+}
+
+function SystemInfoItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid grid-cols-[6rem_1fr] gap-2 rounded-lg bg-slate-50 p-3">
+      <dt className="font-semibold text-slate-500">{label}</dt>
+      <dd className="font-semibold text-slate-900">{value}</dd>
     </div>
   );
 }

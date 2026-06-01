@@ -11,7 +11,12 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm build
+RUN DATABASE_URL=postgres://pawstock:pawstock@postgres:5432/pawstock \
+  BETTER_AUTH_SECRET=build-time-placeholder-32-characters-minimum \
+  BETTER_AUTH_URL=http://localhost:3000 \
+  APP_URL=http://localhost:3000 \
+  UPLOAD_DIR=/data/uploads \
+  pnpm build
 
 FROM base AS runner
 ENV NODE_ENV=production

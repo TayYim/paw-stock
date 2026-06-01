@@ -10,10 +10,10 @@ describe("role permissions", () => {
     expect(() => assertCan("viewer", "inventory:inbound")).toThrow(PermissionError);
   });
 
-  it("allows member intake flows without destructive or admin actions", () => {
+  it("allows member intake and stock correction flows without destructive or admin actions", () => {
     expect(can("member", "inventory:inbound")).toBe(true);
     expect(can("member", "inventory:consume")).toBe(true);
-    expect(can("member", "inventory:adjust")).toBe(false);
+    expect(can("member", "inventory:adjust")).toBe(true);
     expect(can("member", "health:create")).toBe(true);
     expect(can("member", "preferences:upsert")).toBe(true);
     expect(can("member", "inventory:discard")).toBe(false);

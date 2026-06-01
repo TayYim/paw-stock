@@ -1,16 +1,22 @@
 import { BarcodeLookup } from "@/components/inventory/barcode-lookup";
+import { InboundQuickCreateItem } from "@/components/inventory/inbound-quick-create";
 import { InboundForm } from "@/components/inventory/inventory-forms";
 import { MessageBanner, readRouteMessage } from "@/components/inventory/message-banner";
 import { InventoryPageShell, PageActionLink, ScannerHint } from "@/components/inventory/page-shell";
-import { getInboundPageData } from "@/server/queries/inventory";
+import { getInboundPageData, getNewItemPageData } from "@/server/queries/inventory";
 
 export default async function InboundPage({
   searchParams,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ context, permissions, items, locations, customFields, today }, message] = await Promise.all([
+  const [
+    { context, permissions, items, locations, customFields, today },
+    newItemData,
+    message,
+  ] = await Promise.all([
     getInboundPageData(),
+    getNewItemPageData(),
     readRouteMessage(searchParams),
   ]);
 
@@ -31,6 +37,13 @@ export default async function InboundPage({
       <MessageBanner success={message.success} error={message.error} />
       <ScannerHint />
       <BarcodeLookup destination="inbound" selectedItemId={message.selectedItemId} />
+      <InboundQuickCreateItem
+        categories={newItemData.categories}
+        locations={newItemData.locations}
+        customFields={newItemData.customFields}
+        permissions={newItemData.permissions}
+        defaultBarcode={message.barcode}
+      />
       <InboundForm
         items={items}
         locations={locations}

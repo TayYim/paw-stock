@@ -232,6 +232,9 @@ export async function upsertCustomFieldAction(formData: FormData) {
       label: z.string().trim().min(1, "请输入字段名称"),
       fieldType: z.enum(["text", "number", "date", "boolean", "select", "multi_select", "rating"]),
       options: z.string().trim().optional(),
+      ratingMin: z.string().trim().optional(),
+      ratingMax: z.string().trim().optional(),
+      ratingStep: z.string().trim().optional(),
       required: z.string().optional(),
       sortOrder: z.coerce.number().int().default(0),
       active: z.string().optional(),
@@ -239,7 +242,11 @@ export async function upsertCustomFieldAction(formData: FormData) {
     formData,
   );
 
-  const options = parseOptions(values.options);
+  const options = parseOptions(values.fieldType, values.options, {
+    min: values.ratingMin,
+    max: values.ratingMax,
+    step: values.ratingStep,
+  });
   if (values.id) {
     await db
       .update(customFieldDefinitions)
@@ -313,7 +320,18 @@ async function preventOwnerLoss(
   }
 }
 
-function parseOptions(value: string | undefined) {
+function parseOptions(
+  fieldType: "text" | "number" | "date" | "boolean" | "select" | "multi_select" | "rating",
+  value: string | undefined,
+  rating: { min?: string; max?: string; step?: string },
+) {
+  if (fieldType === "rating") {
+    const min = parseOptionalNumber(rating.min) ?? 1;
+    const max = parseOptionalNumber(rating.max) ?? 5;
+    const step = parsePositiveNumber(rating.step) ?? 1;
+    return min <= max ? { min, max, step } : { min: 1, max: 5, step: 1 };
+  }
+
   if (!value || value.trim().length === 0) return null;
   return {
     choices: value
@@ -321,6 +339,17 @@ function parseOptions(value: string | undefined) {
       .map((line) => line.trim())
       .filter(Boolean),
   };
+}
+
+function parseOptionalNumber(value: string | undefined) {
+  if (!value || value.trim().length === 0) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function parsePositiveNumber(value: string | undefined) {
+  const parsed = parseOptionalNumber(value);
+  return parsed !== undefined && parsed > 0 ? parsed : undefined;
 }
 
 function memberRoleBoundaryMessage(currentRole: HouseholdRole, nextRole: HouseholdRole) {

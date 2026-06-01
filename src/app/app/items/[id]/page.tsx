@@ -85,9 +85,9 @@ export default async function ItemDetailPage({
                 key={barcode.id}
                 className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm"
               >
-                <span className="font-semibold text-slate-950">{barcode.code}</span>
+                <span className="min-w-0 break-all font-semibold text-slate-950">{barcode.code}</span>
                 <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
-                  {barcode.format ?? "UNKNOWN"}
+                  {barcode.format ?? "未知格式"}
                 </span>
               </div>
             ))}

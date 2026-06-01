@@ -57,6 +57,7 @@ export default async function LowStockPage({
                     <form action={addLowStockShoppingItemAction}>
                       <input type="hidden" name="itemId" value={item.id} />
                       <input type="hidden" name="unit" value={item.defaultUnit} />
+                      <input type="hidden" name="lowStockReason" value={item.lowStockReason ?? "low_stock"} />
                       {item.lowStockThreshold ? (
                         <input type="hidden" name="desiredQuantity" value={item.lowStockThreshold} />
                       ) : null}
@@ -66,6 +67,7 @@ export default async function LowStockPage({
                     </form>
                     <form action={ignoreLowStockShoppingItemAction}>
                       <input type="hidden" name="itemId" value={item.id} />
+                      <input type="hidden" name="lowStockReason" value={item.lowStockReason ?? "low_stock"} />
                       <button className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
                         暂不购买
                       </button>

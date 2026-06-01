@@ -69,6 +69,14 @@ const optionalUuid = z.preprocess(
   z.string().uuid().optional(),
 );
 const sortOrderSchema = z.coerce.number().int("排序必须是整数").default(0);
+const optionalIsoDateString = (message: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .refine((value) => !value || isStrictIsoDate(value), message);
+const requiredIsoDateString = (requiredMessage: string, invalidMessage: string) =>
+  z.string().trim().min(1, requiredMessage).refine(isStrictIsoDate, invalidMessage);
 
 export async function createCategoryAction(formData: FormData) {
   const context = await requireUserContext();
@@ -502,9 +510,9 @@ export async function inboundAction(formData: FormData) {
         itemId: uuidString,
         quantity: decimalString,
         unit: z.string().trim().min(1, "请输入单位"),
-        purchaseDate: z.string().trim().optional(),
-        receivedDate: z.string().trim().min(1, "请选择入库日期"),
-        expirationDate: z.string().trim().optional(),
+        purchaseDate: optionalIsoDateString("请输入有效购买日期"),
+        receivedDate: requiredIsoDateString("请选择入库日期", "请输入有效入库日期"),
+        expirationDate: optionalIsoDateString("请输入有效过期日期"),
         locationId: optionalUuid,
         lotNote: z.string().trim().optional(),
         shoppingListItemId: optionalUuid,
@@ -620,6 +628,7 @@ export async function inboundAction(formData: FormData) {
 export async function consumeAction(formData: FormData) {
   const context = await requireUserContext();
   assertCan(context.role, "inventory:consume");
+  let successMessage = "消耗已记录，库存已扣减";
 
   try {
     const values = parseFormData(
@@ -688,6 +697,7 @@ export async function consumeAction(formData: FormData) {
         })),
         values.quantity,
       );
+      successMessage = consumeSuccessMessage(deduction.movements);
 
       for (const movement of deduction.movements) {
         const [updatedLot] = await tx
@@ -739,7 +749,7 @@ export async function consumeAction(formData: FormData) {
 
   revalidatePath("/app");
   revalidatePath("/app/inventory");
-  redirect(messageUrl("/app/consume", "success", "消耗已记录，库存已扣减"));
+  redirect(messageUrl("/app/consume", "success", successMessage));
 }
 
 export async function discardLotAction(formData: FormData) {
@@ -876,14 +886,27 @@ export async function adjustLotAction(formData: FormData) {
 export async function openLotAction(formData: FormData) {
   const context = await requireUserContext();
   assertCan(context.role, "inventory:adjust");
-  const lotId = optionalFormString(formData, "lotId");
-  if (!lotId) throw new Error("缺少批次");
+  let values: { lotId: string };
+  try {
+    values = parseFormData(
+      z.object({
+        lotId: uuidString,
+      }),
+      formData,
+    );
+  } catch (error) {
+    redirect(
+      messageUrl(itemDetailPathFromForm(formData), "error", userFacingErrorMessage(error), {
+        field: error instanceof FormValidationError ? error.field : undefined,
+      }),
+    );
+  }
 
   const result: LotActionResult = await db.transaction(async (tx) => {
     const [lot] = await tx
       .select()
       .from(stockLots)
-      .where(and(eq(stockLots.id, lotId), eq(stockLots.householdId, context.household.id)))
+      .where(and(eq(stockLots.id, values.lotId), eq(stockLots.householdId, context.household.id)))
       .limit(1)
       .for("update");
     if (!lot) throw new Error("批次不存在或无权访问");
@@ -898,7 +921,7 @@ export async function openLotAction(formData: FormData) {
     await tx
       .update(stockLots)
       .set({ openedAt: sql`current_date`, updatedAt: new Date() })
-      .where(and(eq(stockLots.id, lotId), eq(stockLots.householdId, context.household.id)));
+      .where(and(eq(stockLots.id, values.lotId), eq(stockLots.householdId, context.household.id)));
 
     await tx.insert(stockMovements).values({
       householdId: context.household.id,
@@ -925,13 +948,26 @@ export async function openLotAction(formData: FormData) {
 export async function archiveItemAction(formData: FormData) {
   const context = await requireUserContext();
   assertCan(context.role, "items:manage");
-  const itemId = optionalFormString(formData, "itemId");
-  if (!itemId) throw new Error("缺少物品");
+  let values: { itemId: string };
+  try {
+    values = parseFormData(
+      z.object({
+        itemId: uuidString,
+      }),
+      formData,
+    );
+  } catch (error) {
+    redirect(
+      messageUrl("/app/inventory", "error", userFacingErrorMessage(error), {
+        field: error instanceof FormValidationError ? error.field : undefined,
+      }),
+    );
+  }
 
   await db
     .update(items)
     .set({ active: false, deletedAt: null, updatedAt: new Date() })
-    .where(and(eq(items.id, itemId), eq(items.householdId, context.household.id)));
+    .where(and(eq(items.id, values.itemId), eq(items.householdId, context.household.id)));
 
   revalidatePath("/app/inventory");
   redirect(messageUrl("/app/inventory", "success", "物品已归档，历史记录已保留"));
@@ -959,6 +995,22 @@ export async function latestMovementsForHousehold(limit = 10) {
 
 function emptyToNull(value: string | undefined) {
   return value && value.trim().length > 0 ? value.trim() : null;
+}
+
+function isStrictIsoDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function consumeSuccessMessage(movements: Array<{ quantity: string; unit: string }>) {
+  if (movements.length === 0) return "消耗已记录，库存已扣减";
+
+  const total = movements.reduce((sum, movement) => sum.plus(movement.quantity), new Decimal(0));
+  const unit = movements[0]?.unit ?? "";
+  const quantity = unit ? `${total.toString()} ${unit}` : total.toString();
+
+  return `消耗已记录：已按 FEFO 从 ${movements.length} 个批次扣减 ${quantity}`;
 }
 
 function inboundErrorPath(formData: FormData) {
