@@ -11,6 +11,7 @@ import {
   households,
   itemCategories,
   items,
+  shoppingListItems,
   stockLots,
   stockMovements,
   user,
@@ -63,6 +64,8 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 
 import { consumeAction, discardLotAction, inboundAction } from "@/server/actions/inventory";
+import { upsertCustomFieldAction } from "@/server/actions/settings";
+import { getItemDetailPageData } from "@/server/queries/inventory";
 
 let pg: PGlite;
 
@@ -185,6 +188,63 @@ describe("consumeAction FEFO behavior", () => {
       note: "整箱入库",
     });
     expectDecimal(movements[0]?.quantity, "6");
+  });
+
+  it("keeps stock lot custom-field labels visible after shopping-list inbound", async () => {
+    mocks.requireUserContext.mockResolvedValue({
+      user: { id: ids.user },
+      household: { id: ids.household },
+      role: "owner",
+    });
+
+    const definitionForm = new FormData();
+    definitionForm.set("entityType", "stock_lot");
+    definitionForm.set("fieldType", "select");
+    definitionForm.set("key", "lotSource");
+    definitionForm.set("label", "批次来源");
+    definitionForm.set("options", "网购\n线下");
+    definitionForm.append("required", "off");
+    definitionForm.append("active", "off");
+    definitionForm.append("active", "on");
+
+    await expect(upsertCustomFieldAction(definitionForm)).rejects.toThrow(
+      "REDIRECT:/app/settings/custom-fields?success=%E8%87%AA%E5%AE%9A%E4%B9%89%E5%AD%97%E6%AE%B5%E5%B7%B2%E4%BF%9D%E5%AD%98",
+    );
+
+    await mocks.state.db!.insert(shoppingListItems).values({
+      id: "00000000-0000-4000-8000-000000000801",
+      householdId: ids.household,
+      itemId: ids.item,
+      status: "ordered",
+      desiredQuantity: "6",
+      unit: "罐",
+      reason: "low_stock",
+      createdByUserId: ids.user,
+    });
+
+    const formData = new FormData();
+    formData.set("itemId", ids.item);
+    formData.set("quantity", "6");
+    formData.set("unit", "罐");
+    formData.set("receivedDate", "2026-06-01");
+    formData.set("shoppingListItemId", "00000000-0000-4000-8000-000000000801");
+    formData.set("customField:lotSource", "网购");
+
+    await expect(inboundAction(formData)).rejects.toThrow(
+      `REDIRECT:/app/items/${ids.item}?success=%E5%85%A5%E5%BA%93%E6%88%90%E5%8A%9F%EF%BC%8C%E5%BA%93%E5%AD%98%E5%B7%B2%E6%9B%B4%E6%96%B0`,
+    );
+
+    const detail = await getItemDetailPageData(ids.item);
+    expect(detail.customFields.stockLot).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: "lotSource", label: "批次来源", active: true }),
+      ]),
+    );
+    expect(detail.item?.lots).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ customFields: { lotSource: "网购" } }),
+      ]),
+    );
   });
 
   it("discarding a lot zeroes it out and writes a discard movement", async () => {
