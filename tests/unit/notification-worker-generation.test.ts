@@ -55,7 +55,7 @@ describe("notification worker generation", () => {
       [
         {
           id: ids.household,
-          timezone: "Asia/Tokyo",
+          timezone: "Asia/Shanghai",
           expirationWarningDays: 30,
           lowStockNotificationEnabled: true,
           expirationNotificationEnabled: true,
@@ -147,7 +147,7 @@ describe("notification worker generation", () => {
       [
         {
           id: ids.household,
-          timezone: "Asia/Tokyo",
+          timezone: "Asia/Shanghai",
           expirationWarningDays: 30,
           lowStockNotificationEnabled: true,
           expirationNotificationEnabled: true,
@@ -199,5 +199,52 @@ describe("notification worker generation", () => {
       expiredNotifications: 0,
     });
     expect(mocks.state.insertedValues).toEqual([]);
+  });
+
+  it("falls back to Asia/Shanghai when a household timezone is missing", async () => {
+    mocks.state.selectResults = [
+      [
+        {
+          id: ids.household,
+          timezone: null,
+          expirationWarningDays: 0,
+          lowStockNotificationEnabled: false,
+          expirationNotificationEnabled: true,
+        },
+      ],
+      [
+        {
+          id: ids.trackedItem,
+          householdId: ids.household,
+          name: "主食罐",
+          active: true,
+          defaultUnit: "罐",
+          trackExpiration: true,
+        },
+      ],
+      [
+        {
+          id: ids.expiringLot,
+          householdId: ids.household,
+          itemId: ids.trackedItem,
+          currentQuantity: "2",
+          unit: "罐",
+          status: "active",
+          expirationDate: "2026-05-31",
+        },
+      ],
+      [],
+    ];
+
+    const summary = await generateStockNotifications(new Date("2026-05-31T15:30:00.000Z"));
+
+    expect(summary).toMatchObject({
+      expiringNotifications: 1,
+      expiredNotifications: 0,
+    });
+    expect(mocks.state.insertedValues[0]).toMatchObject({
+      type: "expiring",
+      title: "临期：主食罐",
+    });
   });
 });

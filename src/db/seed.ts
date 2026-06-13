@@ -91,7 +91,7 @@ async function ensureDemoHousehold(ownerId: string) {
         .insert(households)
         .values({
           name: "Paw Stock 示例家庭",
-          timezone: "Asia/Tokyo",
+          timezone: "Asia/Shanghai",
           expirationWarningDays: 30,
         })
         .returning();
@@ -110,7 +110,7 @@ async function ensureDemoHousehold(ownerId: string) {
     .update(households)
     .set({
       name: "Paw Stock 示例家庭",
-      timezone: "Asia/Tokyo",
+      timezone: "Asia/Shanghai",
       expirationWarningDays: 30,
       lowStockNotificationEnabled: true,
       expirationNotificationEnabled: true,

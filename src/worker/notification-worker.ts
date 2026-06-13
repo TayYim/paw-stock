@@ -104,7 +104,7 @@ export async function generateStockNotifications(now = new Date()): Promise<Work
     }
 
     if (household.expirationNotificationEnabled) {
-      const today = formatInTimeZone(now, household.timezone || "Asia/Tokyo", "yyyy-MM-dd");
+      const today = formatInTimeZone(now, household.timezone || "Asia/Shanghai", "yyyy-MM-dd");
       const expirationSummary = await generateExpirationNotifications(
         household.id,
         today,

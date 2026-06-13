@@ -18,7 +18,7 @@ describe("dashboard UI localization", () => {
 
     expect(html).toContain("猫屋");
     expect(html).toContain("Tay");
-    expect(html).not.toContain("Asia/Tokyo");
+    expect(html).not.toContain("Asia/Shanghai");
   });
 
   it("renders health event severity with Chinese labels instead of enum values", async () => {
@@ -78,7 +78,7 @@ function dashboardData(
       household: {
         id: "household-1",
         name: "猫屋",
-        timezone: "Asia/Tokyo",
+        timezone: "Asia/Shanghai",
         expirationWarningDays: 30,
       },
       role: "owner",

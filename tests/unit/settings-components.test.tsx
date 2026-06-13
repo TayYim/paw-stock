@@ -48,7 +48,7 @@ describe("settings authorization UI", () => {
         household={{
           id: "00000000-0000-4000-8000-000000000001",
           name: "猫屋",
-          timezone: "Asia/Tokyo",
+          timezone: "Asia/Shanghai",
           expirationWarningDays: 30,
           lowStockNotificationEnabled: true,
           expirationNotificationEnabled: true,

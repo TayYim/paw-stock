@@ -170,7 +170,7 @@ export const verification = pgTable("verifications", {
 export const households = pgTable("households", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
-  timezone: text("timezone").notNull().default("Asia/Tokyo"),
+  timezone: text("timezone").notNull().default("Asia/Shanghai"),
   expirationWarningDays: integer("expiration_warning_days").notNull().default(30),
   lowStockNotificationEnabled: boolean("low_stock_notification_enabled").notNull().default(true),
   expirationNotificationEnabled: boolean("expiration_notification_enabled").notNull().default(true),
