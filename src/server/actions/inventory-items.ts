@@ -26,13 +26,15 @@ import {
   uuidString,
 } from "./inventory-shared";
 
+const DEFAULT_ITEM_CATEGORY_NAME = "默认分类";
+
 export async function createItemAction(formData: FormData) {
   const context = await requireUserContext();
   assertCan(context.role, "items:manage");
   const values = parseFormData(
     z.object({
       name: z.string().trim().min(1, "请输入物品名称"),
-      categoryId: uuidString,
+      categoryId: optionalUuid,
       brand: z.string().trim().optional(),
       spec: z.string().trim().optional(),
       defaultUnit: z.string().trim().min(1, "请输入默认单位"),
@@ -53,17 +55,44 @@ export async function createItemAction(formData: FormData) {
   );
 
   const createdItem = await db.transaction(async (tx) => {
-    const [category] = await tx
-      .select({ id: itemCategories.id })
-      .from(itemCategories)
-      .where(
-        and(
-          eq(itemCategories.id, values.categoryId),
-          eq(itemCategories.householdId, context.household.id),
-        ),
-      )
-      .limit(1);
-    if (!category) throw new Error("分类不存在或无权访问");
+    let categoryId = values.categoryId;
+    if (categoryId) {
+      const [category] = await tx
+        .select({ id: itemCategories.id })
+        .from(itemCategories)
+        .where(
+          and(
+            eq(itemCategories.id, categoryId),
+            eq(itemCategories.householdId, context.household.id),
+          ),
+        )
+        .limit(1);
+      if (!category) throw new Error("分类不存在或无权访问");
+    } else {
+      const [existingDefaultCategory] = await tx
+        .select({ id: itemCategories.id })
+        .from(itemCategories)
+        .where(
+          and(
+            eq(itemCategories.householdId, context.household.id),
+            eq(itemCategories.name, DEFAULT_ITEM_CATEGORY_NAME),
+          ),
+        )
+        .limit(1);
+
+      if (existingDefaultCategory) {
+        categoryId = existingDefaultCategory.id;
+      } else {
+        const [defaultCategory] = await tx
+          .insert(itemCategories)
+          .values({
+            householdId: context.household.id,
+            name: DEFAULT_ITEM_CATEGORY_NAME,
+          })
+          .returning({ id: itemCategories.id });
+        categoryId = defaultCategory.id;
+      }
+    }
 
     if (values.defaultLocationId) {
       const [location] = await tx
@@ -84,7 +113,7 @@ export async function createItemAction(formData: FormData) {
       .values({
         householdId: context.household.id,
         name: values.name,
-        categoryId: values.categoryId,
+        categoryId,
         brand: emptyToNull(values.brand),
         spec: emptyToNull(values.spec),
         defaultUnit: values.defaultUnit,

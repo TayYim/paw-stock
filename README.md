@@ -143,7 +143,7 @@ pnpm test:e2e
 pnpm build
 ```
 
-最终发布前需要全部通过。`pnpm test:e2e` 使用本地 PostgreSQL，并会自动重建 `PAW_STOCK_E2E_DATABASE_URL` 指向的隔离测试库；请先按本地开发步骤启动 `postgres`。关键 E2E 应覆盖登录、入库、消耗、防负库存、临期/过期、补货、权限隔离和 PWA 基础能力。
+最终发布前需要全部通过。`pnpm test:e2e` 使用本地 PostgreSQL，并会自动重建 `PAW_STOCK_E2E_DATABASE_URL` 指向的隔离测试库；请先按本地开发步骤启动 `postgres`。关键 E2E 应覆盖全新账户空数据流程、登录、入库、消耗、防负库存、临期/过期、补货、权限隔离和 PWA 基础能力。
 
 ## PWA 安装
 

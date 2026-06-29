@@ -47,15 +47,6 @@ export function NewItemForm({
     return <ReadonlyPanel title="当前账号不能新增物品" description="只读账号和普通成员不能维护物品主数据。" />;
   }
 
-  if (categories.length === 0) {
-    return (
-      <ReadonlyPanel
-        title="缺少分类"
-        description="请先由管理员创建物品分类，然后再新增物品。"
-      />
-    );
-  }
-
   return (
     <form action={createItemAction} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <input type="hidden" name="redirectTo" value={redirectTo} />
@@ -76,14 +67,22 @@ export function NewItemForm({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField label="分类">
-            <select name="categoryId" required className={fieldClass}>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.icon ? `${category.icon} ` : ""}
-                  {category.name}
-                </option>
-              ))}
-            </select>
+            {categories.length > 0 ? (
+              <select name="categoryId" required className={fieldClass}>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.icon ? `${category.icon} ` : ""}
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="grid gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-3 text-sm text-emerald-800">
+                <input type="hidden" name="categoryId" value="" />
+                <span className="font-semibold">默认分类</span>
+                <span className="leading-5">保存时会自动创建，之后可在设置中改名或新增分类。</span>
+              </div>
+            )}
           </FormField>
           <FormField label="默认单位">
             <input name="defaultUnit" required placeholder="罐 / 袋 / kg" className={fieldClass} />

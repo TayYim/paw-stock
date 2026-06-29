@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { InboundQuickCreateItem } from "@/components/inventory/inbound-quick-create";
 import { InventoryFilters } from "@/components/inventory/inventory-cards";
 import { ConsumeForm, InboundForm } from "@/components/inventory/inventory-forms";
+import { NewItemForm } from "@/components/items/item-forms";
 
 const permissions = {
   canInbound: true,
@@ -84,6 +85,23 @@ describe("inventory form UI affordances", () => {
     expect(html).toContain('name="redirectTo"');
     expect(html).toContain('value="inbound"');
     expect(html).toContain("返回已有物品入库");
+  });
+
+  it("keeps new item creation usable for a fresh household without categories", () => {
+    const html = renderToStaticMarkup(
+      <NewItemForm
+        categories={[]}
+        locations={[]}
+        customFields={[]}
+        permissions={permissions}
+        redirectTo="inbound"
+      />,
+    );
+
+    expect(html).toContain("物品主数据");
+    expect(html).toContain("默认分类");
+    expect(html).toContain("创建物品");
+    expect(html).not.toContain("缺少分类");
   });
 
   it("filters inbound item choices with a visible item search field", () => {

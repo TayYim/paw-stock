@@ -251,7 +251,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await expect(page.getByText("已下单", { exact: true }).first()).toBeVisible();
     await page.getByRole("link", { name: "收到后入库" }).click();
     await page.waitForURL("**/app/inbound?itemId=**&shoppingListItemId=**", { timeout: 10_000 });
-    await expect(page.getByLabel("物品")).toContainText("E2E 低库存冻干");
+    await expect(page.locator('select[name="itemId"]')).toContainText("E2E 低库存冻干");
     await page.getByLabel("数量").fill("3");
     await page.getByLabel("单位").fill("袋");
     await page.getByLabel("E2E 批次来源").selectOption("网购");
