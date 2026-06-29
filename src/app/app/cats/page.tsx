@@ -22,6 +22,7 @@ export default async function CatsPage({ searchParams }: PageProps) {
       title="猫咪"
       eyebrow="Paw Stock"
       description="管理多只猫的档案、状态、偏好和健康记录。"
+      width="wide"
       actions={
         canCreate ? (
           <PrimaryLink href="/app/cats/new">
@@ -33,8 +34,12 @@ export default async function CatsPage({ searchParams }: PageProps) {
     >
       <FlashMessage success={params?.success} error={params?.error} />
       {!canCreate ? <ReadOnlyNotice /> : null}
-      <CatSearchForm filters={filters} resultCount={cats.length} />
-      <CatList cats={cats} hasSearch={Boolean(filters.q)} />
+      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+        <aside className="lg:sticky lg:top-24">
+          <CatSearchForm filters={filters} resultCount={cats.length} />
+        </aside>
+        <CatList cats={cats} hasSearch={Boolean(filters.q)} />
+      </div>
     </AppPageShell>
   );
 }

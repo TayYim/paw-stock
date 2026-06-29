@@ -26,7 +26,7 @@ export function AppShell({
         跳到主要内容
       </a>
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-md items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3 px-4 py-3 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-zinc-500">Paw Stock｜猫用品管家</p>
             <div className="mt-1 flex min-w-0 items-center gap-2">
@@ -76,7 +76,11 @@ export function AppShell({
           </div>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-md px-4 pb-28 pt-4">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-md px-4 pb-28 pt-4 md:max-w-3xl lg:max-w-5xl xl:max-w-6xl"
+      >
         {children}
       </main>
       <BottomNav />

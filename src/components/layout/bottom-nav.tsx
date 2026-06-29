@@ -22,7 +22,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-10px_30px_rgba(24,24,27,0.08)] backdrop-blur"
       aria-label="主导航"
     >
-      <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
+      <div className="mx-auto grid w-full max-w-md grid-cols-5 gap-1 md:max-w-2xl">
         {navItems.map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           const Icon = item.icon;

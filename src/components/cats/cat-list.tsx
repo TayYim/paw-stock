@@ -46,13 +46,13 @@ export function CatSearchForm({
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="submit"
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-950 px-3 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-950 px-3 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
           搜索
         </button>
         <Link
           href="/app/cats"
-          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
         >
           清除
         </Link>
@@ -74,10 +74,10 @@ export function CatList({ cats, hasSearch = false }: { cats: CatListItem[]; hasS
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {cats.map((cat) => (
-        <Link key={cat.id} href={`/app/cats/${cat.id}`} className="block">
-          <Card className="transition hover:border-slate-300">
+        <Link key={cat.id} href={`/app/cats/${cat.id}`} className="block h-full rounded-lg">
+          <Card className="flex h-full flex-col transition hover:border-slate-300 hover:bg-slate-50">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <PhotoThumb path={cat.photoPath} name={cat.name} />
@@ -89,14 +89,16 @@ export function CatList({ cats, hasSearch = false }: { cats: CatListItem[]; hasS
                   </p>
                 </div>
               </div>
-              <Pill tone={statusTones[cat.currentStatus ?? "normal"]}>
-                {statusLabels[cat.currentStatus ?? "normal"]}
-              </Pill>
+              <span className="shrink-0">
+                <Pill tone={statusTones[cat.currentStatus ?? "normal"]}>
+                  {statusLabels[cat.currentStatus ?? "normal"]}
+                </Pill>
+              </span>
             </div>
-            <div className="mt-4 grid gap-2 text-sm leading-6 text-slate-600">
+            <div className="mt-4 grid flex-1 content-start gap-2 text-sm leading-6 text-slate-600">
               <p>生日：{formatDate(cat.birthDate)}</p>
-              {cat.medicalSummary ? <p>病史：{cat.medicalSummary}</p> : null}
-              {cat.notes ? <p>备注：{cat.notes}</p> : null}
+              {cat.medicalSummary ? <p className="line-clamp-2">病史：{cat.medicalSummary}</p> : null}
+              {cat.notes ? <p className="line-clamp-2">备注：{cat.notes}</p> : null}
             </div>
             <LatestHealthSummary event={cat.latestHealthEvent} />
           </Card>
@@ -113,14 +115,18 @@ function LatestHealthSummary({ event }: { event: CatListItem["latestHealthEvent"
 
   return (
     <div className="mt-4 rounded-lg bg-slate-50 p-3">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-slate-500">最近健康</p>
           <p className="mt-1 text-sm font-semibold text-slate-950">
             {healthEventLabel(event.eventType)} · {formatDateTime(event.occurredAt)}
           </p>
         </div>
-        {event.severity ? <Pill tone={severityTone(event.severity)}>{severityLabel(event.severity)}</Pill> : null}
+        {event.severity ? (
+          <span className="shrink-0">
+            <Pill tone={severityTone(event.severity)}>{severityLabel(event.severity)}</Pill>
+          </span>
+        ) : null}
       </div>
       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{event.title}</p>
     </div>
