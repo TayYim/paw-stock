@@ -18,4 +18,18 @@ describe("inventory route messages", () => {
       selectedItemId: "item-1",
     });
   });
+
+  it("parses inbound mode and barcode for focused item creation", async () => {
+    await expect(
+      readRouteMessage(
+        Promise.resolve({
+          mode: "new",
+          barcode: "NEW-CODE-001",
+        }),
+      ),
+    ).resolves.toMatchObject({
+      mode: "new",
+      barcode: "NEW-CODE-001",
+    });
+  });
 });

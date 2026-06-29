@@ -28,6 +28,7 @@ export function InboundForm({
   locations,
   selectedItemId,
   shoppingListItemId,
+  itemQuery,
   today,
   customFields,
   permissions,
@@ -38,14 +39,13 @@ export function InboundForm({
   locations: LocationOption[];
   selectedItemId?: string;
   shoppingListItemId?: string;
+  itemQuery?: string;
   today: string;
   customFields: InventoryCustomFieldDefinition[];
   permissions: InventoryPermissionFlags;
   formErrorField?: string;
   formErrorMessage?: string;
 }) {
-  const selectedItem = items.find((item) => item.id === selectedItemId) ?? items[0];
-
   if (!permissions.canInbound) {
     return <ReadOnlyNotice title="当前账号只能查看" description="只读账号无法执行入库操作，请联系屋主或管理员调整权限。" />;
   }
@@ -54,92 +54,194 @@ export function InboundForm({
     return <ReadOnlyNotice title="还没有物品" description="先创建物品主数据，再记录入库批次。" />;
   }
 
-  return (
-    <form action={inboundAction} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-          <PackagePlus className="size-5" />
-        </span>
-        <div>
-          <h2 className="text-base font-bold text-slate-950">新增入库批次</h2>
-          <p className="text-sm text-slate-500">同一物品可按不同过期日分别入库。</p>
-        </div>
+  const selectedItemMissing = Boolean(
+    selectedItemId && !items.some((item) => item.id === selectedItemId),
+  );
+  if (selectedItemMissing) {
+    return (
+      <div className="grid gap-3">
+        <InboundItemSearch itemQuery={itemQuery} resultCount={items.length} />
+        <ReadOnlyNotice
+          title="没有找到链接中的物品"
+          description="这个链接指向的物品已归档或不可访问。请重新扫码、搜索物品，或新建物品后再入库。"
+        />
       </div>
+    );
+  }
 
-      <div className="mt-5 grid gap-4">
-        <FormField label="物品" error={fieldError("itemId", formErrorField, formErrorMessage)}>
-          <select name="itemId" defaultValue={selectedItem?.id} required className={fieldClass}>
-            {items.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}（当前 {formatQuantity(item.totalQuantity, item.defaultUnit)}）
-              </option>
-            ))}
-          </select>
-        </FormField>
+  const visibleItems = filterOperationItems(items, itemQuery, selectedItemId);
+  const selectedItem = visibleItems.find((item) => item.id === selectedItemId) ?? visibleItems[0];
 
-        <div className="grid grid-cols-2 gap-3">
-          <FormField label="数量" error={fieldError("quantity", formErrorField, formErrorMessage)}>
-            <input
-              name="quantity"
-              inputMode="decimal"
-              placeholder="例如 12"
-              required
-              className={fieldClass}
-            />
-          </FormField>
-          <FormField label="单位" error={fieldError("unit", formErrorField, formErrorMessage)}>
-            <input
-              name="unit"
-              defaultValue={selectedItem?.defaultUnit ?? ""}
-              placeholder="罐 / 袋 / kg"
-              required
-              className={fieldClass}
-            />
-          </FormField>
-        </div>
+  return (
+    <div className="grid gap-3">
+      <InboundItemSearch
+        itemQuery={itemQuery}
+        resultCount={visibleItems.length}
+        selectedItemId={selectedItemId}
+        shoppingListItemId={shoppingListItemId}
+      />
+      {visibleItems.length === 0 ? (
+        <InboundNoMatchingItems itemQuery={itemQuery} />
+      ) : (
+        <form action={inboundAction} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+              <PackagePlus className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-slate-950">填写入库批次</h2>
+              <p className="text-sm text-slate-500">同一物品可按不同过期日分别入库。</p>
+            </div>
+          </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <FormField label="入库日期" error={fieldError("receivedDate", formErrorField, formErrorMessage)}>
-            <input name="receivedDate" type="date" defaultValue={today} required className={fieldClass} />
-          </FormField>
-          <FormField label="购买日期">
-            <input name="purchaseDate" type="date" className={fieldClass} />
-          </FormField>
-          <FormField label="过期日期">
-            <input name="expirationDate" type="date" className={fieldClass} />
-          </FormField>
-        </div>
+          <div className="mt-5 grid gap-4">
+            <FormField label="入库物品" error={fieldError("itemId", formErrorField, formErrorMessage)}>
+              <select name="itemId" defaultValue={selectedItem?.id} required className={fieldClass}>
+                {visibleItems.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}（当前 {formatQuantity(item.totalQuantity, item.defaultUnit)}）
+                  </option>
+                ))}
+              </select>
+            </FormField>
 
-        <FormField label="存放位置">
-          <select name="locationId" defaultValue="" className={fieldClass}>
-            <option value="">使用默认或暂不指定</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name}
-              </option>
-            ))}
-          </select>
-        </FormField>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <FormField label="数量" error={fieldError("quantity", formErrorField, formErrorMessage)}>
+                <input
+                  name="quantity"
+                  inputMode="decimal"
+                  placeholder="例如 12"
+                  required
+                  className={fieldClass}
+                />
+              </FormField>
+              <FormField label="单位" error={fieldError("unit", formErrorField, formErrorMessage)}>
+                <input
+                  name="unit"
+                  defaultValue={selectedItem?.defaultUnit ?? ""}
+                  placeholder="罐 / 袋 / kg"
+                  required
+                  className={fieldClass}
+                />
+              </FormField>
+            </div>
 
-        <FormField label="批次备注">
-          <textarea
-            name="lotNote"
-            rows={3}
-            placeholder="例如：整箱未拆、冰箱冷藏、优先给年糕"
-            className={`${fieldClass} resize-none py-3`}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <FormField label="入库日期" error={fieldError("receivedDate", formErrorField, formErrorMessage)}>
+                <input name="receivedDate" type="date" defaultValue={today} required className={fieldClass} />
+              </FormField>
+              <FormField label="购买日期">
+                <input name="purchaseDate" type="date" className={fieldClass} />
+              </FormField>
+              <FormField label="过期日期">
+                <input name="expirationDate" type="date" className={fieldClass} />
+              </FormField>
+            </div>
+
+            <FormField label="存放位置">
+              <select name="locationId" defaultValue="" className={fieldClass}>
+                <option value="">使用默认或暂不指定</option>
+                {locations.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField label="批次备注">
+              <textarea
+                name="lotNote"
+                rows={3}
+                placeholder="例如：整箱未拆、冰箱冷藏、优先给年糕"
+                className={`${fieldClass} resize-none py-3`}
+              />
+            </FormField>
+
+            <CustomFieldsEditor definitions={customFields} />
+            {shoppingListItemId ? (
+              <input type="hidden" name="shoppingListItemId" value={shoppingListItemId} />
+            ) : null}
+            <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-base font-semibold text-white">
+              <ClipboardCheck className="size-5" />
+              确认入库
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function InboundItemSearch({
+  itemQuery,
+  resultCount,
+  selectedItemId,
+  shoppingListItemId,
+}: {
+  itemQuery?: string;
+  resultCount: number;
+  selectedItemId?: string;
+  shoppingListItemId?: string;
+}) {
+  return (
+    <form action="/app/inbound" className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+      {selectedItemId ? <input type="hidden" name="itemId" value={selectedItemId} /> : null}
+      {shoppingListItemId ? (
+        <input type="hidden" name="shoppingListItemId" value={shoppingListItemId} />
+      ) : null}
+      <label className="grid gap-2 text-sm font-semibold text-slate-700">
+        <span>搜索入库物品</span>
+        <span className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            name="itemQuery"
+            defaultValue={itemQuery ?? ""}
+            placeholder="名称、品牌、规格、分类、条码"
+            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-base text-slate-950 outline-none focus:border-slate-400"
           />
-        </FormField>
-
-        <CustomFieldsEditor definitions={customFields} />
-        {shoppingListItemId ? (
-          <input type="hidden" name="shoppingListItemId" value={shoppingListItemId} />
-        ) : null}
-        <button className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-base font-semibold text-white">
-          <ClipboardCheck className="size-5" />
-          确认入库
-        </button>
+        </span>
+      </label>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold text-slate-500">{resultCount} 个可入库物品</span>
+        <div className="flex gap-2">
+          {itemQuery ? (
+            <Link
+              href={inboundPath({ itemId: selectedItemId, shoppingListItemId })}
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
+            >
+              清除
+            </Link>
+          ) : null}
+          <button className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-3 text-sm font-semibold text-white">
+            搜索
+          </button>
+        </div>
       </div>
     </form>
+  );
+}
+
+function InboundNoMatchingItems({ itemQuery }: { itemQuery?: string }) {
+  const href = itemQuery
+    ? `/app/inbound?mode=new&itemQuery=${encodeURIComponent(itemQuery)}`
+    : "/app/inbound?mode=new";
+
+  return (
+    <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 shadow-sm">
+      <h2 className="text-base font-bold text-slate-950">没有匹配物品</h2>
+      <p className="mt-1 text-sm leading-6 text-slate-600">
+        换一个名称、品牌、规格、分类或条码搜索；确认是新物品时，可以先建物品资料。
+      </p>
+      <Link
+        href={href}
+        className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white"
+      >
+        <PackagePlus className="size-4" />
+        新建物品并继续入库
+      </Link>
+    </div>
   );
 }
 
@@ -284,9 +386,13 @@ function ConsumeItemSearch({
 }
 
 function filterConsumeItems(items: InventoryItemCard[], query: string | undefined, selectedItemId: string | undefined) {
+  return filterOperationItems(items, query, selectedItemId);
+}
+
+function filterOperationItems(items: InventoryItemCard[], query: string | undefined, selectedItemId: string | undefined) {
   const normalizedQuery = normalizeSearchText(query);
   const filtered = normalizedQuery
-    ? items.filter((item) => matchesConsumeItem(item, normalizedQuery))
+    ? items.filter((item) => matchesOperationItem(item, normalizedQuery))
     : items;
 
   if (!selectedItemId || filtered.some((item) => item.id === selectedItemId)) {
@@ -297,7 +403,7 @@ function filterConsumeItems(items: InventoryItemCard[], query: string | undefine
   return selectedItem ? [selectedItem, ...filtered] : filtered;
 }
 
-function matchesConsumeItem(item: InventoryItemCard, normalizedQuery: string) {
+function matchesOperationItem(item: InventoryItemCard, normalizedQuery: string) {
   return [
     item.name,
     item.brand,
@@ -306,6 +412,20 @@ function matchesConsumeItem(item: InventoryItemCard, normalizedQuery: string) {
     item.firstBarcode,
     ...item.barcodeCodes,
   ].some((value) => normalizeSearchText(value).includes(normalizedQuery));
+}
+
+function inboundPath({
+  itemId,
+  shoppingListItemId,
+}: {
+  itemId?: string;
+  shoppingListItemId?: string;
+}) {
+  const params = new URLSearchParams();
+  if (itemId) params.set("itemId", itemId);
+  if (shoppingListItemId) params.set("shoppingListItemId", shoppingListItemId);
+  const query = params.toString();
+  return query ? `/app/inbound?${query}` : "/app/inbound";
 }
 
 function normalizeSearchText(value: string | null | undefined) {

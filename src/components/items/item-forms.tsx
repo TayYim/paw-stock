@@ -34,12 +34,14 @@ export function NewItemForm({
   customFields,
   permissions,
   defaultBarcode,
+  redirectTo = "item",
 }: {
   categories: CategoryOption[];
   locations: LocationOption[];
   customFields: InventoryCustomFieldDefinition[];
   permissions: InventoryPermissionFlags;
   defaultBarcode?: string;
+  redirectTo?: "item" | "inbound";
 }) {
   if (!permissions.canManageItems) {
     return <ReadonlyPanel title="当前账号不能新增物品" description="只读账号和普通成员不能维护物品主数据。" />;
@@ -56,6 +58,7 @@ export function NewItemForm({
 
   return (
     <form action={createItemAction} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <input type="hidden" name="redirectTo" value={redirectTo} />
       <div className="flex items-center gap-3">
         <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
           <PackagePlus className="size-5" />

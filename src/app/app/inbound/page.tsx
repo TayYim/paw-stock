@@ -2,7 +2,7 @@ import { BarcodeLookup } from "@/components/inventory/barcode-lookup";
 import { InboundQuickCreateItem } from "@/components/inventory/inbound-quick-create";
 import { InboundForm } from "@/components/inventory/inventory-forms";
 import { MessageBanner, readRouteMessage } from "@/components/inventory/message-banner";
-import { InventoryPageShell, PageActionLink, ScannerHint } from "@/components/inventory/page-shell";
+import { InventoryPageShell, PageActionLink } from "@/components/inventory/page-shell";
 import { getInboundPageData, getNewItemPageData } from "@/server/queries/inventory";
 
 export default async function InboundPage({
@@ -19,6 +19,11 @@ export default async function InboundPage({
     getNewItemPageData(),
     readRouteMessage(searchParams),
   ]);
+  const isCreatingItem = message.mode === "new";
+  const selectedItemIdForLookup =
+    message.selectedItemId && items.some((item) => item.id === message.selectedItemId)
+      ? message.selectedItemId
+      : undefined;
 
   return (
     <InventoryPageShell
@@ -30,31 +35,44 @@ export default async function InboundPage({
           <PageActionLink href="/app/inventory" variant="secondary">
             看库存
           </PageActionLink>
-          {permissions.canManageItems ? <PageActionLink href="/app/items/new">新物品</PageActionLink> : null}
+          {permissions.canManageItems ? <PageActionLink href="/app/inbound?mode=new">新物品</PageActionLink> : null}
         </>
       }
     >
       <MessageBanner success={message.success} error={message.error} />
-      <ScannerHint />
-      <BarcodeLookup destination="inbound" selectedItemId={message.selectedItemId} />
-      <InboundQuickCreateItem
-        categories={newItemData.categories}
-        locations={newItemData.locations}
-        customFields={newItemData.customFields}
-        permissions={newItemData.permissions}
-        defaultBarcode={message.barcode}
-      />
-      <InboundForm
-        items={items}
-        locations={locations}
-        selectedItemId={message.selectedItemId}
-        shoppingListItemId={message.shoppingListItemId}
-        today={today}
-        customFields={customFields}
-        permissions={permissions}
-        formErrorField={message.field}
-        formErrorMessage={message.error}
-      />
+      {isCreatingItem ? (
+        <InboundQuickCreateItem
+          categories={newItemData.categories}
+          locations={newItemData.locations}
+          customFields={newItemData.customFields}
+          permissions={newItemData.permissions}
+          defaultBarcode={message.barcode}
+          mode="new"
+        />
+      ) : (
+        <>
+          <BarcodeLookup destination="inbound" selectedItemId={selectedItemIdForLookup} />
+          <InboundForm
+            items={items}
+            locations={locations}
+            selectedItemId={message.selectedItemId}
+            shoppingListItemId={message.shoppingListItemId}
+            itemQuery={message.itemQuery}
+            today={today}
+            customFields={customFields}
+            permissions={permissions}
+            formErrorField={message.field}
+            formErrorMessage={message.error}
+          />
+          <InboundQuickCreateItem
+            categories={newItemData.categories}
+            locations={newItemData.locations}
+            customFields={newItemData.customFields}
+            permissions={newItemData.permissions}
+            defaultBarcode={message.barcode}
+          />
+        </>
+      )}
     </InventoryPageShell>
   );
 }

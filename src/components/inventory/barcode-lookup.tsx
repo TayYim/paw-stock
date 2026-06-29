@@ -157,7 +157,7 @@ export function BarcodeLookup({
           <p>{message}</p>
           {unknownCode ? (
             <Link
-              href={`/app/items/new?barcode=${encodeURIComponent(unknownCode)}`}
+              href={unknownBarcodeCreatePath(destination, unknownCode)}
               className="mt-2 inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-3 text-sm font-semibold text-white"
             >
               创建新物品并绑定条码
@@ -172,4 +172,10 @@ export function BarcodeLookup({
 function destinationPath(destination: "item" | "inbound" | "consume", itemId: string) {
   if (destination === "item") return `/app/items/${itemId}`;
   return `/app/${destination}?itemId=${itemId}`;
+}
+
+function unknownBarcodeCreatePath(destination: "item" | "inbound" | "consume", code: string) {
+  const barcode = encodeURIComponent(code);
+  if (destination === "inbound") return `/app/inbound?mode=new&barcode=${barcode}`;
+  return `/app/items/new?barcode=${barcode}`;
 }
