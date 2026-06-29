@@ -8,16 +8,16 @@ const buttonVariants = cva(
   {
     variants: {
       tone: {
-        primary: "bg-zinc-950 text-white shadow-sm hover:bg-zinc-800 focus-visible:ring-zinc-400",
+        primary: "paw-button-primary hover:brightness-105 focus-visible:ring-[var(--paw-primary)]",
         secondary:
-          "border border-zinc-200 bg-white text-zinc-900 shadow-sm hover:bg-zinc-50 focus-visible:ring-zinc-300",
-        ghost: "bg-transparent text-zinc-700 hover:bg-zinc-100 focus-visible:ring-zinc-300",
+          "border border-[var(--paw-border)] bg-[var(--paw-card)] text-[var(--paw-ink)] shadow-sm hover:bg-[var(--paw-canvas)] focus-visible:ring-[var(--paw-primary)]",
+        ghost: "bg-transparent text-[var(--paw-muted)] hover:bg-[var(--paw-tint)] hover:text-[var(--paw-primary-deep)] focus-visible:ring-[var(--paw-primary)]",
         danger: "bg-red-600 text-white shadow-sm hover:bg-red-500 focus-visible:ring-red-300",
       },
       size: {
-        sm: "h-9 gap-1.5 rounded-xl px-3 text-sm",
-        md: "h-11 gap-2 rounded-2xl px-4 text-sm",
-        lg: "h-12 gap-2.5 rounded-2xl px-5 text-base",
+        sm: "h-9 gap-1.5 rounded-[14px] px-3 text-sm",
+        md: "h-11 gap-2 rounded-[var(--paw-button-radius)] px-4 text-sm",
+        lg: "h-12 gap-2.5 rounded-[var(--paw-button-radius)] px-5 text-base",
       },
       fullWidth: {
         true: "w-full",

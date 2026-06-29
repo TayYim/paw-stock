@@ -1,4 +1,5 @@
 import { upsertPreferenceAction } from "@/server/actions/cats";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import {
   Card,
   EmptyState,
@@ -39,7 +40,8 @@ export function PreferenceForm({ cats, items, defaultCatId, defaultItemId }: Pro
   }
 
   return (
-    <Card>
+    <BottomSheet title="偏好评分/标签弹层" trigger="记录偏好" defaultOpen>
+      <Card>
       <form action={upsertPreferenceAction} className="grid gap-4">
         <Field label="猫咪 *">
           <select className={inputClass} name="catId" defaultValue={defaultCatId ?? cats[0]?.id} required>
@@ -93,6 +95,7 @@ export function PreferenceForm({ cats, items, defaultCatId, defaultItemId }: Pro
         </Field>
         <SubmitButton>保存偏好</SubmitButton>
       </form>
-    </Card>
+      </Card>
+    </BottomSheet>
   );
 }

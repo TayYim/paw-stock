@@ -2,12 +2,13 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { EyeOff, Loader2, LogIn, UserPlus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormField, FormStack, TextInput } from "@/components/ui/form";
+import { MaterialSymbol, PAW_MATERIAL_SYMBOLS } from "@/components/ui/material-symbol";
 import { cn } from "@/components/ui/utils";
 import { authClient } from "@/lib/auth-client";
 
@@ -86,8 +87,8 @@ export function LoginClient() {
   }
 
   return (
-    <Card className="p-4">
-      <div className="grid grid-cols-2 rounded-2xl bg-zinc-100 p-1">
+    <Card className="paw-login-card p-4">
+      <div className="grid grid-cols-2 rounded-2xl bg-[var(--paw-tint)] p-1">
         <button
           type="button"
           disabled={!mounted}
@@ -98,10 +99,10 @@ export function LoginClient() {
           }}
           className={cn(
             "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70",
-            mode === "login" ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-500",
+            mode === "login" ? "bg-white text-[var(--paw-ink)] shadow-sm" : "text-[var(--paw-muted)]",
           )}
         >
-          <LogIn className="h-4 w-4" aria-hidden="true" />
+          <MaterialSymbol icon={PAW_MATERIAL_SYMBOLS.confirmed} className="text-[1.1rem]" />
           登录
         </button>
         <button
@@ -114,10 +115,10 @@ export function LoginClient() {
           }}
           className={cn(
             "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70",
-            mode === "register" ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-500",
+            mode === "register" ? "bg-white text-[var(--paw-ink)] shadow-sm" : "text-[var(--paw-muted)]",
           )}
         >
-          <UserPlus className="h-4 w-4" aria-hidden="true" />
+          <MaterialSymbol icon={PAW_MATERIAL_SYMBOLS.invitations} className="text-[1.1rem]" />
           注册
         </button>
       </div>
@@ -158,9 +159,9 @@ export function LoginClient() {
                 placeholder="至少 8 位"
                 className="pr-11"
               />
-              <EyeOff
-                className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                aria-hidden="true"
+              <MaterialSymbol
+                icon={PAW_MATERIAL_SYMBOLS.blocked}
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[var(--paw-faint)]"
               />
             </div>
           </FormField>

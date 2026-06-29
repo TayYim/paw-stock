@@ -18,6 +18,7 @@ import {
 } from "@/components/cats/labels";
 import { getUploadUrl } from "@/app/api/upload/helpers";
 import type { CatListFilters, CatListItem } from "@/server/queries/cats";
+import { ResponsiveDetailLink } from "@/components/layout/responsive-detail-link";
 
 export function CatSearchForm({
   filters,
@@ -64,7 +65,15 @@ export function CatSearchForm({
   );
 }
 
-export function CatList({ cats, hasSearch = false }: { cats: CatListItem[]; hasSearch?: boolean }) {
+export function CatList({
+  cats,
+  hasSearch = false,
+  panelHrefForCat,
+}: {
+  cats: CatListItem[];
+  hasSearch?: boolean;
+  panelHrefForCat?: (cat: CatListItem) => string;
+}) {
   if (cats.length === 0) {
     return hasSearch ? (
       <EmptyState title="没有匹配猫咪" body="换一个名字、病史关键词或健康记录关键词再试。" />
@@ -76,7 +85,7 @@ export function CatList({ cats, hasSearch = false }: { cats: CatListItem[]; hasS
   return (
     <div className="grid gap-3">
       {cats.map((cat) => (
-        <Link key={cat.id} href={`/app/cats/${cat.id}`} className="block">
+        <CatListLink key={cat.id} cat={cat} panelHref={panelHrefForCat?.(cat)}>
           <Card className="transition hover:border-slate-300">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -100,9 +109,33 @@ export function CatList({ cats, hasSearch = false }: { cats: CatListItem[]; hasS
             </div>
             <LatestHealthSummary event={cat.latestHealthEvent} />
           </Card>
-        </Link>
+        </CatListLink>
       ))}
     </div>
+  );
+}
+
+function CatListLink({
+  cat,
+  panelHref,
+  children,
+}: {
+  cat: CatListItem;
+  panelHref?: string;
+  children: React.ReactNode;
+}) {
+  if (panelHref) {
+    return (
+      <ResponsiveDetailLink href={`/app/cats/${cat.id}`} panelHref={panelHref} className="block">
+        {children}
+      </ResponsiveDetailLink>
+    );
+  }
+
+  return (
+    <Link href={`/app/cats/${cat.id}`} className="block">
+      {children}
+    </Link>
   );
 }
 

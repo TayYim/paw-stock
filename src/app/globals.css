@@ -1,21 +1,53 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/material-symbols-rounded.ttf') format('truetype');
+}
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --paw-primary: #FF9559;
+  --paw-primary-deep: #EC6F2C;
+  --paw-tint: #FFE9D8;
+  --paw-canvas: #FFF6EE;
+  --paw-card: #FFFFFF;
+  --paw-border: #F4E5D6;
+  --paw-ink: #43352B;
+  --paw-muted: #7A695B;
+  --paw-faint: #A8917F;
+  --paw-peach: #FFB088;
+  --paw-amber: #E2A60E;
+  --paw-red: #C53A30;
+  --paw-success-bg: #E2F3E5;
+  --paw-success-text: #2E7D4F;
+  --paw-role-blue-bg: #E2ECFF;
+  --paw-role-blue-text: #3A66B0;
+  --paw-viewer-bg: #EFE7DE;
+  --paw-viewer-text: #8A7766;
+  --paw-hero-gradient: radial-gradient(120% 120% at 80% 0%, #FCEEDF 0%, #F4DEC9 55%, #EFD3BB 100%);
+  --paw-card-radius: 20px;
+  --paw-button-radius: 16px;
+  --paw-pill-radius: 999px;
+  --paw-card-shadow: 0 6px 18px rgba(214, 140, 84, 0.08);
+  --paw-primary-shadow: 0 12px 24px rgba(255, 138, 76, 0.32);
+  --background: #FFF6EE;
+  --foreground: #43352B;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-noto-sans-sc);
+  --font-rounded: var(--font-nunito);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-noto-sans-sc), Arial, Helvetica, sans-serif;
   margin: 0;
   overflow-x: hidden;
 }
@@ -57,8 +89,48 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #EC6F2C;
   outline-offset: 3px;
+}
+
+.paw-rounded {
+  font-family: var(--font-nunito), var(--font-noto-sans-sc), Arial, Helvetica, sans-serif;
+}
+
+.paw-ms {
+  direction: ltr;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-family: 'Material Symbols Rounded';
+  font-size: 1.25rem;
+  font-style: normal;
+  font-weight: normal;
+  font-feature-settings: 'liga';
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
+.paw-card {
+  border: 1px solid var(--paw-border);
+  border-radius: var(--paw-card-radius);
+  background: var(--paw-card);
+  box-shadow: var(--paw-card-shadow);
+}
+
+.paw-button-primary {
+  border-radius: var(--paw-button-radius);
+  background: linear-gradient(135deg, var(--paw-primary) 0%, var(--paw-primary-deep) 100%);
+  box-shadow: var(--paw-primary-shadow);
+  color: #ffffff;
+}
+
+.paw-nav-active {
+  border: 1px solid var(--paw-tint);
+  background: var(--paw-tint);
+  color: var(--paw-primary-deep);
 }
 
 .skip-link {

@@ -20,6 +20,7 @@ import {
 } from "@/server/actions/inventory";
 import { addShoppingItemAction } from "@/server/actions/shopping";
 import { BarcodeBindForm } from "@/components/inventory/barcode-bind-form";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
 import type {
   InventoryItemCard as InventoryItemCardData,
   InventoryListFilters,
@@ -42,6 +43,7 @@ import {
   getCustomFieldDisplayEntries,
   type CustomFieldDisplayDefinition,
 } from "@/lib/custom-field-display";
+import { ResponsiveDetailLink } from "@/components/layout/responsive-detail-link";
 
 export function InventorySummaryCards({
   cards,
@@ -178,10 +180,16 @@ export function InventoryFilters({
 export function InventoryItemCard({
   item,
   permissions,
+  panelHref,
 }: {
   item: InventoryItemCardData;
   permissions: InventoryPermissionFlags;
+  panelHref?: string;
 }) {
+  const titleLink = (
+    <span className="mt-3 block text-lg font-bold text-slate-950">{item.name}</span>
+  );
+
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
@@ -202,9 +210,15 @@ export function InventoryItemCard({
               daysUntilExpiration={item.daysUntilExpiration}
             />
           </div>
-          <Link href={`/app/items/${item.id}`} className="mt-3 block text-lg font-bold text-slate-950">
-            {item.name}
-          </Link>
+          {panelHref ? (
+            <ResponsiveDetailLink href={`/app/items/${item.id}`} panelHref={panelHref} className="block">
+              {titleLink}
+            </ResponsiveDetailLink>
+          ) : (
+            <Link href={`/app/items/${item.id}`} className="block">
+              {titleLink}
+            </Link>
+          )}
           <p className="mt-1 text-sm text-slate-500">
             {[item.brand, item.spec].filter(Boolean).join(" · ") || "未填写品牌规格"}
           </p>
@@ -305,37 +319,8 @@ export function LotCard({
         <div className={compactActions ? "mt-4 space-y-3" : "mt-4 grid gap-3"}>
           {permissions.canAdjust ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {canOpenLot ? (
-                <form action={openLotAction}>
-                  <input type="hidden" name="itemId" value={lot.itemId} />
-                  <input type="hidden" name="lotId" value={lot.id} />
-                  <button className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
-                    <PackageOpen className="size-4" />
-                    标记开封
-                  </button>
-                </form>
-              ) : null}
-              <form action={adjustLotAction} className="grid grid-cols-[1fr_auto] gap-2">
-                <input type="hidden" name="itemId" value={lot.itemId} />
-                <input type="hidden" name="lotId" value={lot.id} />
-                <input
-                  name="currentQuantity"
-                  defaultValue={lot.currentQuantity}
-                  inputMode="decimal"
-                  aria-label="调整后数量"
-                  className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-slate-400"
-                />
-                <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-950 px-3 text-sm font-semibold text-white">
-                  <RotateCcw className="size-4" />
-                  调整
-                </button>
-                <input
-                  name="reason"
-                  required
-                  placeholder="调整原因"
-                  className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-slate-400 sm:col-span-2"
-                />
-              </form>
+              {canOpenLot ? <LotOpenSheet lot={lot} /> : null}
+              <LotAdjustSheet lot={lot} />
             </div>
           ) : null}
           {permissions.canConsume && hasQuantity ? (
@@ -347,23 +332,118 @@ export function LotCard({
             </Link>
           ) : null}
           {canDiscardLot ? (
-            <form action={discardLotAction} className="grid grid-cols-[1fr_auto] gap-2">
-              <input type="hidden" name="itemId" value={lot.itemId} />
-              <input type="hidden" name="lotId" value={lot.id} />
-              <input
-                name="reason"
-                placeholder="丢弃原因"
-                className="min-h-10 rounded-xl border border-red-100 bg-red-50 px-3 text-sm outline-none focus:border-red-300"
-              />
-              <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-semibold text-white">
-                <Archive className="size-4" />
-                丢弃
-              </button>
-            </form>
+            <LotDiscardSheet lot={lot} />
           ) : null}
         </div>
       ) : null}
     </article>
+  );
+}
+
+function LotOpenSheet({ lot }: { lot: InventoryLotCardData }) {
+  return (
+    <BottomSheet
+      title="批次开封确认"
+      trigger={
+        <>
+          <PackageOpen className="size-4" />
+          标记开封
+        </>
+      }
+    >
+      <form action={openLotAction} className="grid gap-4">
+        <input type="hidden" name="itemId" value={lot.itemId} />
+        <input type="hidden" name="lotId" value={lot.id} />
+        <p className="text-sm leading-6 text-[var(--paw-muted)]">
+          确认将 {lot.itemName} 的这个批次标记为已开封，并写入一条 open 流水。
+        </p>
+        <div className="rounded-2xl border border-[var(--paw-border)] bg-white p-3 text-sm font-bold text-[var(--paw-ink)]">
+          当前库存：{formatQuantity(lot.currentQuantity)} {lot.unit}
+        </div>
+        <button className="paw-button-primary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-bold">
+          <PackageOpen className="size-4" />
+          确认开封
+        </button>
+      </form>
+    </BottomSheet>
+  );
+}
+
+function LotAdjustSheet({ lot }: { lot: InventoryLotCardData }) {
+  return (
+    <BottomSheet
+      title="批次调整"
+      trigger={
+        <>
+          <RotateCcw className="size-4" />
+          调整
+        </>
+      }
+    >
+      <form action={adjustLotAction} className="grid gap-4">
+        <input type="hidden" name="itemId" value={lot.itemId} />
+        <input type="hidden" name="lotId" value={lot.id} />
+        <label className="grid gap-2 text-sm font-bold text-[var(--paw-ink)]">
+          调整后数量
+          <input
+            name="currentQuantity"
+            defaultValue={lot.currentQuantity}
+            inputMode="decimal"
+            aria-label="调整后数量"
+            className="min-h-12 rounded-xl border border-[var(--paw-border)] bg-white px-3 text-base outline-none focus:border-[var(--paw-primary-deep)]"
+          />
+        </label>
+        <label className="grid gap-2 text-sm font-bold text-[var(--paw-ink)]">
+          请填写调整原因
+          <input
+            name="reason"
+            required
+            placeholder="例如 盘点修正"
+            className="min-h-12 rounded-xl border border-[var(--paw-border)] bg-white px-3 text-base outline-none focus:border-[var(--paw-primary-deep)]"
+          />
+        </label>
+        <button className="paw-button-primary inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm font-bold">
+          <RotateCcw className="size-4" />
+          确认调整
+        </button>
+      </form>
+    </BottomSheet>
+  );
+}
+
+function LotDiscardSheet({ lot }: { lot: InventoryLotCardData }) {
+  return (
+    <BottomSheet
+      title="批次丢弃确认"
+      tone="danger"
+      trigger={
+        <>
+          <Archive className="size-4" />
+          丢弃
+        </>
+      }
+    >
+      <form action={discardLotAction} className="grid gap-4">
+        <input type="hidden" name="itemId" value={lot.itemId} />
+        <input type="hidden" name="lotId" value={lot.id} />
+        <p className="text-sm leading-6 text-[var(--paw-muted)]">
+          丢弃会将批次状态改为已丢弃并记录 discard 流水，不会硬删除批次。
+        </p>
+        <label className="grid gap-2 text-sm font-bold text-[var(--paw-ink)]">
+          请填写丢弃原因
+          <input
+            name="reason"
+            required
+            placeholder="例如 过期、受潮、破损"
+            className="min-h-12 rounded-xl border border-[#F3B7B1] bg-white px-3 text-base outline-none focus:border-[var(--paw-red)]"
+          />
+        </label>
+        <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--paw-button-radius)] bg-[var(--paw-red)] px-4 text-sm font-bold text-white">
+          <Archive className="size-4" />
+          确认丢弃
+        </button>
+      </form>
+    </BottomSheet>
   );
 }
 

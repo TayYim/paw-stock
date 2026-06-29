@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0..200&family=Nunito:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#F6E3D2;}
+  *{box-sizing:border-box;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#EAD4BF;border-radius:8px;}
+  .ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased;user-select:none;}
+  @keyframes popIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div data-pawscale="1" style="min-height:100vh;width:100%;font-family:Nunito,'Noto Sans SC',sans-serif;background:radial-gradient(120% 120% at 80% 0%,#FCEEDF 0%,#F4DEC9 55%,#EFD3BB 100%);padding:22px 22px 40px;display:flex;flex-direction:column;align-items:center;gap:22px;">
+
+  <div style="width:100%;max-width:1240px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:13px;">
+      <div style="width:46px;height:46px;border-radius:16px;background:linear-gradient(150deg,#FFB078,#FF8A4C);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(255,138,76,.34);">
+        <span class="ms" style="font-size:28px;color:#fff;font-variation-settings:'FILL' 1;">pets</span>
+      </div>
+      <div style="line-height:1.15;">
+        <div style="font-size:21px;font-weight:900;color:#43352B;letter-spacing:.2px;">Paw Stock</div>
+        <div style="font-size:12.5px;font-weight:700;color:#9B8273;">猫用品管家 · 产品原型</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="font-size:12.5px;font-weight:700;color:#9B8273;">查看设备</div>
+      <div style="display:flex;gap:4px;padding:4px;background:#F1DDC9;border-radius:14px;box-shadow:inset 0 1px 3px rgba(150,100,60,.14);">
+        <button onClick="{{ showPhone }}" style="{{ phoneBtnStyle }}">
+          <span class="ms" style="font-size:18px;">smartphone</span>手机
+        </button>
+        <button onClick="{{ showIpad }}" style="{{ ipadBtnStyle }}">
+          <span class="ms" style="font-size:18px;">tablet_mac</span>iPad 横屏
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div style="{{ scaleWrapStyle }}">
+   <div style="{{ frameStyle }}">
+    <div style="{{ screenStyle }}">
+      <div style="{{ shellStyle }}">
+
+        <!-- ===== iPad sidebar ===== -->
+        <sc-if value="{{ showSidebar }}" hint-placeholder-val="{{ true }}">
+          <div style="width:236px;flex-shrink:0;height:100%;background:#fff;border-right:1px solid #F1DECB;display:flex;flex-direction:column;padding:20px 16px;gap:4px;">
+            <div style="display:flex;align-items:center;gap:11px;padding:4px 8px 14px;">
+              <div style="width:38px;height:38px;border-radius:13px;background:linear-gradient(150deg,#FFB078,#FF8A4C);display:flex;align-items:center;justify-content:center;">
+                <span class="ms" style="font-size:23px;color:#fff;font-variation-settings:'FILL' 1;">pets</span>
+              </div>
+              <div style="font-size:17px;font-weight:900;color:#43352B;">Paw Stock</div>
+            </div>
+            <div style="background:#FFF4E9;border:1px solid #FBE6D2;border-radius:16px;padding:12px 13px;margin-bottom:8px;">
+              <div style="font-size:14px;font-weight:800;color:#43352B;">{{ householdName }}</div>
+              <div style="display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:2px 9px;border-radius:999px;background:#FFE2CD;color:#C2591C;font-size:11.5px;font-weight:800;">
+                <span class="ms" style="font-size:13px;">workspace_premium</span>{{ role }}
+              </div>
+            </div>
+            <sc-for list="{{ navAll }}" as="n" hint-placeholder-count="9">
+              <button onClick="{{ n.onClick }}" style="{{ n.rowStyle }}">
+                <span class="ms" style="font-size:21px;font-variation-settings:'FILL' {{ n.fill }};">{{ n.icon }}</span>
+                <span style="flex:1;text-align:left;">{{ n.label }}</span>
+                <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}">
+                  <span style="min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#FF7A45;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">{{ n.badge }}</span>
+                </sc-if>
+              </button>
+            </sc-for>
+            <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid #F3E3D2;">
+              <div style="width:34px;height:34px;border-radius:11px;background:#FFD9BC;display:flex;align-items:center;justify-content:center;font-weight:900;color:#B65B22;font-size:14px;">主</div>
+              <div style="line-height:1.2;min-width:0;">
+                <div style="font-size:13px;font-weight:800;color:#43352B;">主人</div>
+                <div style="font-size:11px;font-weight:700;color:#A8917F;">owner@pawstock</div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===== Phone header ===== -->
+        <sc-if value="{{ showPhoneHeader }}" hint-placeholder-val="{{ false }}">
+          <div style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 12px;background:#fff;border-bottom:1px solid #F3E3D2;">
+            <div style="min-width:0;">
+              <div style="font-size:11px;font-weight:800;color:#B79C89;letter-spacing:.3px;">Paw Stock｜猫用品管家</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                <span style="font-size:18px;font-weight:900;color:#43352B;">{{ householdName }}</span>
+                <span style="padding:1px 8px;border-radius:999px;background:#FFE2CD;color:#C2591C;font-size:11px;font-weight:800;">{{ role }}</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button onClick="{{ goNotifications }}" style="position:relative;width:40px;height:40px;border:none;border-radius:13px;background:#FFF1E5;color:#C2591C;display:flex;align-items:center;justify-content:center;">
+                <span class="ms" style="font-size:21px;">notifications</span>
+                <span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:999px;background:#FF5A3C;border:2px solid #FFF1E5;"></span>
+              </button>
+              <button onClick="{{ goSettings }}" style="width:40px;height:40px;border:none;border-radius:13px;background:#FFF1E5;color:#C2591C;display:flex;align-items:center;justify-content:center;">
+                <span class="ms" style="font-size:21px;">settings</span>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===== Content ===== -->
+        <div style="{{ contentAreaStyle }}">
+          <div style="{{ primaryColStyle }}">
+
+            <!-- Dashboard -->
+            <sc-if value="{{ showDashboard }}" hint-placeholder-val="{{ true }}">
+              <div data-screen-label="首页 Dashboard" style="padding:20px;display:flex;flex-direction:column;gap:18px;">
+                <div style="background:linear-gradient(140deg,#FFB983,#FF8E54);border-radius:24px;padding:20px 22px;color:#fff;box-shadow:0 14px 30px rgba(255,138,76,.28);position:relative;overflow:hidden;">
+                  <span class="ms" style="position:absolute;right:-12px;bottom:-18px;font-size:120px;color:rgba(255,255,255,.16);font-variation-settings:'FILL' 1;">pets</span>
+                  <div style="font-size:14px;font-weight:800;opacity:.92;">晚上好，主人 👋</div>
+                  <div style="font-size:23px;font-weight:900;margin-top:4px;">今天有 5 件事要照看</div>
+                  <div style="font-size:13px;font-weight:700;opacity:.9;margin-top:6px;">2 项待补货 · 4 个临期 · 1 个已过期</div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:11px;">
+                  <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="5">
+                    <button onClick="{{ m.onClick }}" style="{{ m.cardStyle }}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span class="ms" style="font-size:20px;color:{{ m.iconColor }};font-variation-settings:'FILL' 1;">{{ m.icon }}</span>
+                        <span class="ms" style="font-size:16px;color:#C9B6A6;">chevron_right</span>
+                      </div>
+                      <div style="font-size:30px;font-weight:900;color:{{ m.valColor }};line-height:1.1;margin-top:8px;">{{ m.value }}</div>
+                      <div style="font-size:13px;font-weight:800;color:#5C4C40;margin-top:2px;">{{ m.label }}</div>
+                      <div style="font-size:11.5px;font-weight:700;color:#A8917F;">{{ m.sub }}</div>
+                    </button>
+                  </sc-for>
+                </div>
+
+                <div>
+                  <div style="font-size:16px;font-weight:900;color:#463B33;margin-bottom:11px;">快捷操作</div>
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+                    <sc-for list="{{ quickActions }}" as="q" hint-placeholder-count="4">
+                      <button onClick="{{ q.onClick }}" style="border:none;background:#fff;border:1px solid #F4E5D6;border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(214,140,84,.07);">
+                        <span style="width:44px;height:44px;border-radius:14px;background:{{ q.bg }};display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px {{ q.glow }};">
+                          <span class="ms" style="font-size:24px;color:#fff;font-variation-settings:'FILL' 1;">{{ q.icon }}</span>
+                        </span>
+                        <span style="font-size:12.5px;font-weight:800;color:#5C4C40;">{{ q.label }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;">
+                    <div style="font-size:16px;font-weight:900;color:#463B33;">猫咪状态</div>
+                    <button onClick="{{ goCats }}" style="border:none;background:none;font-size:13px;font-weight:800;color:#EC6F2C;">全部档案 ›</button>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+                      <button onClick="{{ c.onClick }}" style="border:none;text-align:left;background:#fff;border:1px solid #F4E5D6;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:13px;box-shadow:0 6px 16px rgba(214,140,84,.06);">
+                        <span style="width:46px;height:46px;border-radius:15px;background:{{ c.ring }};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;flex-shrink:0;">{{ c.initial }}</span>
+                        <span style="flex:1;min-width:0;">
+                          <span style="display:block;font-size:15px;font-weight:900;color:#43352B;">{{ c.name }}</span>
+                          <span style="display:block;font-size:12px;font-weight:700;color:#A8917F;margin-top:2px;">{{ c.note }}</span>
+                        </span>
+                        <span style="{{ c.statusStyle }}">{{ c.status }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:16px;font-weight:900;color:#463B33;margin-bottom:11px;">最近动态</div>
+                  <div style="background:#fff;border:1px solid #F4E5D6;border-radius:20px;overflow:hidden;box-shadow:0 6px 16px rgba(214,140,84,.06);">
+                    <sc-for list="{{ movements }}" as="mv" hint-placeholder-count="4">
+                      <div style="display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid #F6EADD;">
+                        <span style="width:36px;height:36px;border-radius:12px;background:{{ mv.bg }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                          <span class="ms" style="font-size:19px;color:{{ mv.color }};">{{ mv.icon }}</span>
+                        </span>
+                        <span style="flex:1;min-width:0;">
+                          <span style="display:block;font-size:13.5px;font-weight:800;color:#43352B;">{{ mv.item }}</span>
+                          <span style="display:block;font-size:11.5px;font-weight:700;color:#A8917F;">{{ mv.type }} · {{ mv.date }} · {{ mv.who }}</span>
+                        </span>
+                        <span style="font-size:14px;font-weight:900;color:{{ mv.color }};">{{ mv.qty }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Inventory list -->
+            <sc-if value="{{ showInventoryList }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="库存 Inventory" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="font-size:21px;font-weight:900;color:#43352B;">库存</div>
+                  <button onClick="{{ openScan }}" style="border:none;width:40px;height:40px;border-radius:13px;background:#FF9559;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px rgba(255,138,76,.3);">
+                    <span class="ms" style="font-size:22px;">qr_code_scanner</span>
+                  </button>
+                </div>
+                <div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #F0DFCD;border-radius:15px;padding:11px 14px;">
+                  <span class="ms" style="font-size:20px;color:#C0A892;">search</span>
+                  <span style="font-size:14px;font-weight:600;color:#B7A294;">搜索物品名、品牌、条码</span>
+                </div>
+                <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+                  <sc-for list="{{ filterChips }}" as="f" hint-placeholder-count="6">
+                    <button onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</button>
+                  </sc-for>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:11px;">
+                  <sc-for list="{{ filteredItems }}" as="i" hint-placeholder-count="6">
+                    <button onClick="{{ i.onClick }}" style="{{ i.cardStyle }}">
+                      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                        <div style="min-width:0;flex:1;text-align:left;">
+                          <div style="font-size:15px;font-weight:900;color:#43352B;line-height:1.3;">{{ i.name }}</div>
+                          <div style="font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">{{ i.cat }} · {{ i.brand }} · {{ i.spec }}</div>
+                        </div>
+                        <span style="{{ i.badgeStyle }}">{{ i.badge }}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:11px;">
+                        <div style="display:flex;align-items:baseline;gap:3px;">
+                          <span style="font-size:24px;font-weight:900;color:{{ i.qtyColor }};">{{ i.qty }}</span>
+                          <span style="font-size:13px;font-weight:800;color:#A8917F;">{{ i.unit }}</span>
+                        </div>
+                        <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#A8917F;">
+                          <span class="ms" style="font-size:15px;color:#CDB7A4;">location_on</span>{{ i.loc }}
+                        </span>
+                      </div>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Cats list -->
+            <sc-if value="{{ showCatsList }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="猫咪 Cats" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="font-size:21px;font-weight:900;color:#43352B;">猫咪</div>
+                  <button style="border:none;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:13px;background:#FF9559;color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 16px rgba(255,138,76,.3);">
+                    <span class="ms" style="font-size:19px;">add</span>新增
+                  </button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:11px;">
+                  <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+                    <button onClick="{{ c.onClick }}" style="{{ c.cardStyle }}">
+                      <span style="width:54px;height:54px;border-radius:17px;background:{{ c.ring }};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;color:#fff;flex-shrink:0;">{{ c.initial }}</span>
+                      <span style="flex:1;min-width:0;text-align:left;">
+                        <span style="display:flex;align-items:center;gap:8px;">
+                          <span style="font-size:16px;font-weight:900;color:#43352B;">{{ c.name }}</span>
+                          <span style="{{ c.statusStyle }}">{{ c.status }}</span>
+                        </span>
+                        <span style="display:block;font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">{{ c.sub }}</span>
+                        <span style="display:block;font-size:12px;font-weight:700;color:#B79C8A;margin-top:2px;">{{ c.note }}</span>
+                      </span>
+                      <span class="ms" style="font-size:20px;color:#CDB7A4;">chevron_right</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Inbound -->
+            <sc-if value="{{ showInbound }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="入库 Inbound" style="padding:20px;display:flex;flex-direction:column;gap:15px;max-width:560px;">
+                <div style="font-size:21px;font-weight:900;color:#43352B;">入库</div>
+                <sc-if value="{{ inboundForm }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ openScan }}" style="border:none;text-align:left;display:flex;align-items:center;gap:13px;padding:15px;border-radius:18px;background:linear-gradient(135deg,#FFF0DF,#FFE3CB);border:1px dashed #F4C79C;width:100%;">
+                  <span style="width:42px;height:42px;border-radius:13px;background:#FF9559;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <span class="ms" style="font-size:23px;color:#fff;">qr_code_scanner</span>
+                  </span>
+                  <span style="min-width:0;">
+                    <span style="display:block;font-size:14.5px;font-weight:900;color:#43352B;">扫码查找物品</span>
+                    <span style="display:block;font-size:12px;font-weight:700;color:#A8917F;">未找到时可创建新物品并绑定条码</span>
+                  </span>
+                </button>
+                <div style="background:#fff;border:1px solid #F0DFCD;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:15px;box-shadow:0 8px 20px rgba(214,140,84,.07);">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">物品</div>
+                    <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                      <option>ZIWI 巅峰 鹿肉主食罐</option>
+                      <option>渴望 六种鱼 猫粮</option>
+                      <option>K9 Natural 牛肉冻干</option>
+                      <option>+ 快速新建物品</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:2;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">数量</div>
+                      <input value="12" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:16px;font-weight:800;color:#43352B;background:#FFFBF6;">
+                    </div>
+                    <div style="flex:1;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">单位</div>
+                      <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                        <option>罐</option><option>袋</option><option>个</option><option>盒</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:1;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">入库日期</div>
+                      <input value="2026-06-29" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                    </div>
+                    <div style="flex:1;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">过期日期 <span style="color:#BBA897;font-weight:600;">可空</span></div>
+                      <input value="2026-12-01" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">存放位置</div>
+                    <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                      <option>厨房柜</option><option>客厅储物柜</option><option>药箱</option><option>冰箱</option>
+                    </select>
+                  </div>
+                </div>
+                <button onClick="{{ doInbound }}" style="border:none;height:54px;border-radius:17px;background:#FF9559;color:#fff;font-size:16px;font-weight:900;box-shadow:0 12px 24px rgba(255,138,76,.32);display:flex;align-items:center;justify-content:center;gap:8px;">
+                  <span class="ms" style="font-size:22px;">check_circle</span>保存入库
+                </button>
+                </sc-if>
+                <sc-if value="{{ inboundDone }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px 14px;text-align:center;">
+                    <span style="width:72px;height:72px;border-radius:24px;background:#E6F4E9;display:flex;align-items:center;justify-content:center;">
+                      <span class="ms" style="font-size:42px;color:#2E9D5B;font-variation-settings:'FILL' 1;">check_circle</span>
+                    </span>
+                    <div style="font-size:19px;font-weight:900;color:#43352B;">入库成功</div>
+                    <div style="font-size:13px;font-weight:700;color:#A8917F;">ZIWI 巅峰 鹿肉主食罐 · +12 罐</div>
+                  </div>
+                  <div style="background:#fff;border:1px solid #F0DFCD;border-radius:18px;padding:5px 0;">
+                    <div style="display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #F6EADD;font-size:13px;"><span style="font-weight:700;color:#A8917F;">新批次</span><span style="font-weight:800;color:#43352B;">12 罐 · 厨房柜</span></div>
+                    <div style="display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #F6EADD;font-size:13px;"><span style="font-weight:700;color:#A8917F;">过期日期</span><span style="font-weight:800;color:#A9790B;">2026-12-01</span></div>
+                    <div style="display:flex;justify-content:space-between;padding:11px 16px;font-size:13px;"><span style="font-weight:700;color:#A8917F;">库存流水</span><span style="font-weight:800;color:#2E7D4F;">inbound · 已记录</span></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+                    <button onClick="{{ resetInbound }}" style="border:none;height:50px;border-radius:16px;background:#FF9559;color:#fff;font-size:15px;font-weight:900;box-shadow:0 10px 20px rgba(255,138,76,.3);">继续入库</button>
+                    <div style="display:flex;gap:10px;">
+                      <button onClick="{{ goInventory }}" style="flex:1;border:1px solid #ECD9C6;height:48px;border-radius:15px;background:#fff;color:#5C4C40;font-size:14px;font-weight:800;">查看库存</button>
+                      <button onClick="{{ goDashboard }}" style="flex:1;border:1px solid #ECD9C6;height:48px;border-radius:15px;background:#fff;color:#5C4C40;font-size:14px;font-weight:800;">返回首页</button>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <!-- Consume -->
+            <sc-if value="{{ showConsume }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="消耗 Consume" style="padding:20px;display:flex;flex-direction:column;gap:15px;max-width:560px;">
+                <div style="font-size:21px;font-weight:900;color:#43352B;">消耗</div>
+                <sc-if value="{{ consumeForm }}" hint-placeholder-val="{{ true }}">
+                <div style="background:#fff;border:1px solid #F0DFCD;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:15px;box-shadow:0 8px 20px rgba(214,140,84,.07);">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">物品</div>
+                    <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                      <option>ZIWI 巅峰 鹿肉主食罐</option>
+                      <option>渴望 六种鱼 猫粮</option>
+                      <option>露安适 玉米豆腐猫砂</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-radius:14px;background:#F2F8F3;border:1px solid #D8EBDD;">
+                    <span style="font-size:13px;font-weight:800;color:#3F7B54;">当前总库存</span>
+                    <span style="font-size:18px;font-weight:900;color:#2E7D4F;">{{ consumeStock }} 罐</span>
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:2;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">消耗数量</div>
+                      <input type="number" value="{{ consumeQty }}" onInput="{{ setConsumeQty }}" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:16px;font-weight:800;color:#43352B;background:#FFFBF6;">
+                    </div>
+                    <div style="flex:3;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">关联猫咪 <span style="color:#BBA897;font-weight:600;">可选</span></div>
+                      <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                        <option>麻薯</option><option>团子</option><option>煤球</option><option>橘子</option>
+                      </select>
+                    </div>
+                  </div>
+                  <sc-if value="{{ consumeOver }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border-radius:14px;background:#FDECEC;border:1px solid #F6C9C5;">
+                      <span class="ms" style="font-size:19px;color:#C53A30;">error</span>
+                      <span style="font-size:12.5px;font-weight:800;color:#C53A30;line-height:1.5;">库存不足，当前仅剩 {{ consumeStock }} 罐。请减少数量后提交。</span>
+                    </div>
+                  </sc-if>
+                  <div style="display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border-radius:14px;background:#FFF6E6;border:1px solid #F6E4BD;">
+                    <span class="ms" style="font-size:19px;color:#C99A1E;">bolt</span>
+                    <span style="font-size:12.5px;font-weight:700;color:#8F6E1E;line-height:1.5;">按 FEFO 自动扣减最早过期批次。库存不足时将阻止提交。</span>
+                  </div>
+                </div>
+                <button onClick="{{ doConsume }}" disabled="{{ consumeDisabled }}" style="{{ consumeBtnStyle }}">
+                  <span class="ms" style="font-size:22px;">restaurant</span>确认消耗
+                </button>
+                </sc-if>
+                <sc-if value="{{ consumeSuccess }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px 14px;text-align:center;">
+                    <span style="width:72px;height:72px;border-radius:24px;background:#E7F1FA;display:flex;align-items:center;justify-content:center;">
+                      <span class="ms" style="font-size:42px;color:#3F7BC0;font-variation-settings:'FILL' 1;">restaurant</span>
+                    </span>
+                    <div style="font-size:19px;font-weight:900;color:#43352B;">已按 FEFO 扣减 {{ consumeQty }} 罐</div>
+                    <div style="font-size:13px;font-weight:700;color:#A8917F;">剩余库存 {{ consumeRemain }} 罐 · 关联麻薯</div>
+                  </div>
+                  <div style="background:#fff;border:1px solid #F0DFCD;border-radius:18px;padding:5px 0;">
+                    <div style="display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #F6EADD;font-size:13px;"><span style="font-weight:700;color:#A8917F;">批次 #1 · 过期 2026-08-12</span><span style="font-weight:800;color:#C53A30;">-2 罐</span></div>
+                    <div style="display:flex;justify-content:space-between;padding:11px 16px;font-size:13px;"><span style="font-weight:700;color:#A8917F;">库存流水</span><span style="font-weight:800;color:#2E7D4F;">consume · 已记录</span></div>
+                  </div>
+                  <div style="display:flex;gap:10px;margin-top:4px;">
+                    <button onClick="{{ resetConsume }}" style="flex:1;border:none;height:50px;border-radius:16px;background:#5FA9DE;color:#fff;font-size:15px;font-weight:900;box-shadow:0 10px 20px rgba(95,169,222,.3);">继续消耗</button>
+                    <button onClick="{{ goDashboard }}" style="flex:1;border:1px solid #ECD9C6;height:50px;border-radius:16px;background:#fff;color:#5C4C40;font-size:14px;font-weight:800;">返回首页</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <!-- Expiring -->
+            <sc-if value="{{ showExpiring }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="临期过期 Expiring" style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+                <div style="font-size:21px;font-weight:900;color:#43352B;">临期 / 过期</div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px;">
+                    <span style="width:9px;height:9px;border-radius:999px;background:#E0483B;"></span>
+                    <span style="font-size:14px;font-weight:900;color:#C0392B;">已过期</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:11px;">
+                    <sc-for list="{{ expiredLots }}" as="l" hint-placeholder-count="1">
+                      <div style="background:#fff;border:1px solid #F6CFCB;border-radius:18px;padding:15px;box-shadow:0 6px 16px rgba(214,140,84,.06);">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                          <div style="min-width:0;">
+                            <div style="font-size:15px;font-weight:900;color:#43352B;">{{ l.name }}</div>
+                            <div style="font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">{{ l.qty }} · {{ l.loc }}</div>
+                          </div>
+                          <span style="padding:3px 10px;border-radius:999px;background:#FBDADA;color:#C53A30;font-size:11.5px;font-weight:800;white-space:nowrap;">{{ l.tag }}</span>
+                        </div>
+                        <div style="font-size:12.5px;font-weight:800;color:#C53A30;margin-top:8px;">过期 {{ l.exp }} · {{ l.days }}</div>
+                        <div style="display:flex;gap:8px;margin-top:12px;">
+                          <button style="flex:1;border:none;height:40px;border-radius:12px;background:#FBE3E1;color:#C53A30;font-size:13px;font-weight:800;">丢弃</button>
+                          <button style="flex:1;border:1px solid #ECD9C6;height:40px;border-radius:12px;background:#fff;color:#5C4C40;font-size:13px;font-weight:800;">查看物品</button>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px;">
+                    <span style="width:9px;height:9px;border-radius:999px;background:#E2A60E;"></span>
+                    <span style="font-size:14px;font-weight:900;color:#A9790B;">即将过期</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:11px;">
+                    <sc-for list="{{ expiringLots }}" as="l" hint-placeholder-count="3">
+                      <div style="background:#fff;border:1px solid #F4E5C2;border-radius:18px;padding:15px;box-shadow:0 6px 16px rgba(214,140,84,.06);">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                          <div style="min-width:0;">
+                            <div style="font-size:15px;font-weight:900;color:#43352B;">{{ l.name }}</div>
+                            <div style="font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">{{ l.qty }} · {{ l.loc }}</div>
+                          </div>
+                          <span style="padding:3px 10px;border-radius:999px;background:#FFF0C9;color:#A9790B;font-size:11.5px;font-weight:800;white-space:nowrap;">{{ l.tag }}</span>
+                        </div>
+                        <div style="font-size:12.5px;font-weight:800;color:#A9790B;margin-top:8px;">过期 {{ l.exp }} · {{ l.days }}</div>
+                        <div style="display:flex;gap:8px;margin-top:12px;">
+                          <button style="flex:1;border:none;height:40px;border-radius:12px;background:#5FA9DE;color:#fff;font-size:13px;font-weight:800;">消耗</button>
+                          <button style="flex:1;border:1px solid #ECD9C6;height:40px;border-radius:12px;background:#fff;color:#5C4C40;font-size:13px;font-weight:800;">查看物品</button>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Shopping -->
+            <sc-if value="{{ showShopping }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="补货 Shopping" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:21px;font-weight:900;color:#43352B;">补货清单</div>
+                  <button style="border:none;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:13px;background:#FF9559;color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 16px rgba(255,138,76,.3);">
+                    <span class="ms" style="font-size:19px;">add</span>添加
+                  </button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:11px;">
+                  <sc-for list="{{ shoppingItems }}" as="s" hint-placeholder-count="3">
+                    <div style="background:#fff;border:1px solid #F4E5D6;border-radius:18px;padding:15px;box-shadow:0 6px 16px rgba(214,140,84,.06);">
+                      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                        <div style="min-width:0;">
+                          <div style="font-size:15px;font-weight:900;color:#43352B;">{{ s.name }}</div>
+                          <div style="display:flex;align-items:center;gap:8px;margin-top:5px;">
+                            <span style="{{ s.reasonStyle }}">{{ s.reason }}</span>
+                            <span style="font-size:12px;font-weight:700;color:#A8917F;">建议 {{ s.qty }}</span>
+                          </div>
+                        </div>
+                        <span style="{{ s.statusStyle }}">{{ s.status }}</span>
+                      </div>
+                      <div style="display:flex;gap:8px;margin-top:13px;">
+                        <button style="flex:1;border:none;height:40px;border-radius:12px;background:#FF9559;color:#fff;font-size:13px;font-weight:800;">{{ s.action }}</button>
+                        <button style="border:1px solid #ECD9C6;height:40px;padding:0 14px;border-radius:12px;background:#fff;color:#A8917F;font-size:13px;font-weight:800;">忽略</button>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Notifications -->
+            <sc-if value="{{ showNotifications }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="通知 Notifications" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:21px;font-weight:900;color:#43352B;">通知</div>
+                  <button onClick="{{ markAllRead }}" style="border:none;background:none;font-size:13px;font-weight:800;color:#EC6F2C;">全部已读</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:11px;">
+                  <sc-for list="{{ notifications }}" as="n" hint-placeholder-count="4">
+                    <div style="{{ n.cardStyle }}">
+                      <span style="width:40px;height:40px;border-radius:13px;background:{{ n.iconBg }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <span class="ms" style="font-size:21px;color:{{ n.iconColor }};font-variation-settings:'FILL' 1;">{{ n.icon }}</span>
+                      </span>
+                      <div style="flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;gap:7px;">
+                          <span style="font-size:14px;font-weight:900;color:#43352B;">{{ n.title }}</span>
+                          <sc-if value="{{ n.unread }}" hint-placeholder-val="{{ false }}">
+                            <span style="width:8px;height:8px;border-radius:999px;background:#FF5A3C;"></span>
+                          </sc-if>
+                        </div>
+                        <div style="font-size:12.5px;font-weight:700;color:#A8917F;margin-top:3px;">{{ n.body }}</div>
+                        <div style="font-size:11.5px;font-weight:700;color:#C2AE9C;margin-top:4px;">{{ n.time }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Settings -->
+            <sc-if value="{{ showSettings }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="设置 Settings" style="padding:20px;display:flex;flex-direction:column;gap:14px;max-width:560px;">
+                <div style="font-size:21px;font-weight:900;color:#43352B;">设置</div>
+                <div style="background:#fff;border:1px solid #F4E5D6;border-radius:20px;overflow:hidden;box-shadow:0 6px 16px rgba(214,140,84,.06);">
+                  <sc-for list="{{ settingsGroups }}" as="g" hint-placeholder-count="7">
+                    <button onClick="{{ g.onClick }}" style="width:100%;border:none;background:#fff;display:flex;align-items:center;gap:13px;padding:15px;border-bottom:1px solid #F6EADD;text-align:left;cursor:pointer;">
+                      <span style="width:40px;height:40px;border-radius:13px;background:#FFF1E5;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <span class="ms" style="font-size:21px;color:#EC6F2C;">{{ g.icon }}</span>
+                      </span>
+                      <span style="flex:1;min-width:0;">
+                        <span style="display:block;font-size:14.5px;font-weight:800;color:#43352B;">{{ g.label }}</span>
+                        <span style="display:block;font-size:12px;font-weight:700;color:#A8917F;margin-top:1px;">{{ g.sub }}</span>
+                      </span>
+                      <span class="ms" style="font-size:20px;color:#CDB7A4;">chevron_right</span>
+                    </button>
+                  </sc-for>
+                </div>
+                <button onClick="{{ logout }}" style="border:1px solid #F6CFCB;background:#fff;height:50px;border-radius:16px;color:#C53A30;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;">
+                  <span class="ms" style="font-size:20px;">logout</span>退出登录
+                </button>
+              </div>
+            </sc-if>
+
+            <!-- Login -->
+            <sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="登录 Login" style="min-height:760px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;background:radial-gradient(120% 70% at 50% -10%,#FFE6CF 0%,#FFF6EE 60%);">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:22px;">
+                  <div style="width:68px;height:68px;border-radius:22px;background:linear-gradient(150deg,#FFB078,#FF8A4C);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 26px rgba(255,138,76,.34);">
+                    <span class="ms" style="font-size:40px;color:#fff;font-variation-settings:'FILL' 1;">pets</span>
+                  </div>
+                  <div style="text-align:center;">
+                    <div style="font-size:24px;font-weight:900;color:#43352B;">Paw Stock</div>
+                    <div style="font-size:13px;font-weight:700;color:#9B8273;">猫用品管家 · 多猫家庭的库存与健康</div>
+                  </div>
+                </div>
+                <div style="width:100%;max-width:380px;background:#fff;border:1px solid #F0DFCD;border-radius:24px;padding:20px;box-shadow:0 16px 36px rgba(214,140,84,.12);display:flex;flex-direction:column;gap:15px;">
+                  <div style="display:flex;gap:4px;padding:4px;background:#F6E7D6;border-radius:14px;">
+                    <button onClick="{{ setLoginTab }}" style="{{ loginTabStyle }}">登录</button>
+                    <button onClick="{{ setRegisterTab }}" style="{{ registerTabStyle }}">注册</button>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">邮箱</div>
+                    <input value="owner@pawstock.local" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:600;color:#43352B;background:#FFFBF6;">
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">密码</div>
+                    <input type="password" value="123456789" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:600;color:#43352B;background:#FFFBF6;">
+                  </div>
+                  <sc-if value="{{ showRegisterFields }}" hint-placeholder-val="{{ false }}">
+                    <div>
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">邀请码 <span style="color:#BBA897;font-weight:600;">首位用户可留空</span></div>
+                      <input placeholder="PAW-XXXX" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                    </div>
+                  </sc-if>
+                  <button onClick="{{ login }}" style="border:none;height:52px;border-radius:16px;background:#FF9559;color:#fff;font-size:16px;font-weight:900;box-shadow:0 12px 24px rgba(255,138,76,.32);margin-top:2px;">{{ authCta }}</button>
+                  <div style="font-size:11.5px;font-weight:600;color:#B79C8A;text-align:center;line-height:1.6;">首位注册用户将自动创建家庭并成为拥有者<br>错误提示均以中文显示</div>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Item form -->
+            <sc-if value="{{ showItemForm }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="新建/编辑物品 Item form" style="padding:20px;display:flex;flex-direction:column;gap:15px;max-width:600px;">
+                <button onClick="{{ goInventory }}" style="align-self:flex-start;border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FFF1E5;color:#C2591C;font-size:13px;font-weight:800;">
+                  <span class="ms" style="font-size:18px;">arrow_back</span>库存
+                </button>
+                <div style="font-size:21px;font-weight:900;color:#43352B;">编辑物品</div>
+                <div style="background:#fff;border:1px solid #F0DFCD;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:15px;box-shadow:0 8px 20px rgba(214,140,84,.07);">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">名称</div>
+                    <input value="ZIWI 巅峰 鹿肉主食罐" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14.5px;font-weight:700;color:#43352B;background:#FFFBF6;">
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:1;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">分类</div>
+                      <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"><option>主食罐</option><option>猫粮</option><option>冻干</option><option>处方</option></select>
+                    </div>
+                    <div style="flex:1;">
+                      <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">默认单位</div>
+                      <select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"><option>罐</option><option>袋</option><option>个</option></select>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">品牌</div><input value="ZIWI" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"></div>
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">规格</div><input value="185g/罐" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"></div>
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">默认位置</div><select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"><option>厨房柜</option><option>药箱</option></select></div>
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">低库存阈值</div><input value="4" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"></div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 2px;">
+                    <span style="font-size:14px;font-weight:800;color:#43352B;">追踪过期日期</span>
+                    <span style="width:46px;height:27px;border-radius:999px;background:#FF9559;position:relative;display:inline-block;"><span style="position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);"></span></span>
+                  </div>
+                  <div style="display:flex;align-items:flex-end;gap:10px;">
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">条码</div><input value="6970123456789" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"></div>
+                    <button onClick="{{ openScan }}" style="border:none;width:48px;height:48px;border-radius:14px;background:#FFF1E5;color:#EC6F2C;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="ms" style="font-size:23px;">qr_code_scanner</span></button>
+                  </div>
+                </div>
+                <div style="background:#fff;border:1px solid #F0DFCD;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:15px;box-shadow:0 8px 20px rgba(214,140,84,.07);">
+                  <div style="display:flex;align-items:center;gap:8px;"><span class="ms" style="font-size:19px;color:#EC6F2C;">tune</span><span style="font-size:14px;font-weight:900;color:#43352B;">自定义字段</span></div>
+                  <div><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">蛋白来源</div><select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"><option>鹿肉</option><option>鸡肉</option><option>鱼肉</option></select></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 2px;">
+                    <span style="font-size:14px;font-weight:800;color:#43352B;">是否处方</span>
+                    <span style="width:46px;height:27px;border-radius:999px;background:#E7DACE;position:relative;display:inline-block;"><span style="position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);"></span></span>
+                  </div>
+                  <div><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">购买渠道</div><input value="天猫旗舰店" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:14px;font-weight:700;color:#43352B;background:#FFFBF6;"></div>
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <button onClick="{{ goInventory }}" style="flex:1;border:1px solid #ECD9C6;height:52px;border-radius:16px;background:#fff;color:#5C4C40;font-size:15px;font-weight:800;">取消</button>
+                  <button onClick="{{ saveItem }}" style="flex:2;border:none;height:52px;border-radius:16px;background:#FF9559;color:#fff;font-size:16px;font-weight:900;box-shadow:0 12px 24px rgba(255,138,76,.32);">保存物品</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Health form -->
+            <sc-if value="{{ showHealthForm }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="记录健康事件 Health form" style="padding:20px;display:flex;flex-direction:column;gap:15px;max-width:600px;">
+                <button onClick="{{ goCats2 }}" style="align-self:flex-start;border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FFF1E5;color:#C2591C;font-size:13px;font-weight:800;">
+                  <span class="ms" style="font-size:18px;">arrow_back</span>猫咪
+                </button>
+                <div style="font-size:21px;font-weight:900;color:#43352B;">记录健康事件</div>
+                <div style="background:#fff;border:1px solid #F0DFCD;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 20px rgba(214,140,84,.07);">
+                  <div style="display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:#FFF4E9;border:1px solid #FBE6D2;">
+                    <span style="width:38px;height:38px;border-radius:12px;background:#FF9F6B;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;">麻</span>
+                    <span style="font-size:14px;font-weight:800;color:#43352B;">麻薯</span>
+                    <span style="margin-left:auto;font-size:12px;font-weight:700;color:#A8917F;">切换猫咪 ›</span>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:9px;">事件类型</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                      <sc-for list="{{ healthTypes }}" as="t" hint-placeholder-count="12">
+                        <span style="{{ t.style }}">{{ t.label }}</span>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:9px;">严重程度</div>
+                    <div style="display:flex;gap:8px;">
+                      <span style="flex:1;text-align:center;padding:10px;border-radius:13px;background:#E6F4E9;color:#2E7D4F;font-size:13.5px;font-weight:800;">低</span>
+                      <span style="flex:1;text-align:center;padding:10px;border-radius:13px;background:#FBE3E1;color:#C53A30;font-size:13.5px;font-weight:800;border:2px solid #E0483B;">高</span>
+                      <span style="flex:1;text-align:center;padding:10px;border-radius:13px;background:#F6EEE6;color:#9B8273;font-size:13.5px;font-weight:800;">中</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:12px;">
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">发生时间</div><input value="2026-06-26 08:12" style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 14px;font-size:13.5px;font-weight:700;color:#43352B;background:#FFFBF6;"></div>
+                    <div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">关联物品 <span style="color:#BBA897;font-weight:600;">可选</span></div><select style="width:100%;height:48px;border:1px solid #ECD9C6;border-radius:14px;padding:0 12px;font-size:13.5px;font-weight:700;color:#43352B;background:#FFFBF6;"><option>ZIWI 鹿肉主食罐</option><option>渴望 六种鱼</option></select></div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 2px;">
+                    <span style="font-size:14px;font-weight:800;color:#43352B;">是否就医</span>
+                    <span style="width:46px;height:27px;border-radius:999px;background:#E7DACE;position:relative;display:inline-block;"><span style="position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);"></span></span>
+                  </div>
+                  <div><div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:7px;">描述</div><textarea style="width:100%;height:84px;border:1px solid #ECD9C6;border-radius:14px;padding:11px 14px;font-size:14px;font-weight:600;color:#43352B;background:#FFFBF6;resize:none;font-family:inherit;">早晨吐了一次黄色泡沫，精神尚可，已暂停新粮观察。</textarea></div>
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <button onClick="{{ goCats2 }}" style="flex:1;border:1px solid #ECD9C6;height:52px;border-radius:16px;background:#fff;color:#5C4C40;font-size:15px;font-weight:800;">取消</button>
+                  <button onClick="{{ saveHealth }}" style="flex:2;border:none;height:52px;border-radius:16px;background:#5FB985;color:#fff;font-size:16px;font-weight:900;box-shadow:0 12px 24px rgba(95,185,133,.32);">保存事件</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Members -->
+            <sc-if value="{{ showMembers }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="成员与邀请 Members" style="padding:20px;display:flex;flex-direction:column;gap:16px;max-width:600px;">
+                <button onClick="{{ goSettings2 }}" style="align-self:flex-start;border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FFF1E5;color:#C2591C;font-size:13px;font-weight:800;">
+                  <span class="ms" style="font-size:18px;">arrow_back</span>设置
+                </button>
+                <div style="font-size:21px;font-weight:900;color:#43352B;">成员与邀请</div>
+                <div>
+                  <div style="font-size:14px;font-weight:900;color:#463B33;margin-bottom:10px;">家庭成员</div>
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <sc-for list="{{ members }}" as="m" hint-placeholder-count="4">
+                      <div style="background:#fff;border:1px solid #F4E5D6;border-radius:16px;padding:13px 15px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px rgba(214,140,84,.05);">
+                        <span style="width:40px;height:40px;border-radius:13px;background:{{ m.ring }};display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex-shrink:0;">{{ m.initial }}</span>
+                        <div style="flex:1;min-width:0;">
+                          <div style="font-size:14px;font-weight:800;color:#43352B;">{{ m.name }} <span style="font-size:11px;font-weight:700;color:#C2591C;">{{ m.youLabel }}</span></div>
+                          <div style="font-size:12px;font-weight:700;color:#A8917F;">{{ m.email }}</div>
+                        </div>
+                        <span style="{{ m.roleStyle }}">{{ m.role }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div style="font-size:14px;font-weight:900;color:#463B33;">邀请码</div>
+                    <button style="border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FF9559;color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 8px 16px rgba(255,138,76,.3);"><span class="ms" style="font-size:17px;">add</span>生成</button>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <sc-for list="{{ invites }}" as="i" hint-placeholder-count="2">
+                      <div style="background:#fff;border:1px solid #F4E5D6;border-radius:16px;padding:13px 15px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px rgba(214,140,84,.05);">
+                        <div style="flex:1;min-width:0;">
+                          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:15px;font-weight:900;color:#43352B;letter-spacing:.5px;">{{ i.code }}</span><span style="{{ i.roleStyle }}">{{ i.role }}</span></div>
+                          <div style="font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">{{ i.meta }}</div>
+                        </div>
+                        <button style="border:none;width:38px;height:38px;border-radius:12px;background:#FFF1E5;color:#EC6F2C;display:flex;align-items:center;justify-content:center;"><span class="ms" style="font-size:19px;">content_copy</span></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- Custom fields -->
+            <sc-if value="{{ showCustomFields }}" hint-placeholder-val="{{ false }}">
+              <div data-screen-label="自定义字段 Custom fields" style="padding:20px;display:flex;flex-direction:column;gap:16px;max-width:600px;">
+                <button onClick="{{ goSettings2 }}" style="align-self:flex-start;border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FFF1E5;color:#C2591C;font-size:13px;font-weight:800;">
+                  <span class="ms" style="font-size:18px;">arrow_back</span>设置
+                </button>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="font-size:21px;font-weight:900;color:#43352B;">自定义字段</div>
+                  <button style="border:none;display:inline-flex;align-items:center;gap:5px;padding:9px 14px;border-radius:13px;background:#FF9559;color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 16px rgba(255,138,76,.3);"><span class="ms" style="font-size:18px;">add</span>新增字段</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  <sc-for list="{{ fieldDefs }}" as="g" hint-placeholder-count="4">
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;">
+                        <span class="ms" style="font-size:18px;color:#EC6F2C;">{{ g.icon }}</span>
+                        <span style="font-size:14px;font-weight:900;color:#463B33;">{{ g.entity }}</span>
+                      </div>
+                      <div style="background:#fff;border:1px solid #F4E5D6;border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(214,140,84,.05);">
+                        <sc-for list="{{ g.fields }}" as="f" hint-placeholder-count="3">
+                          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #F6EADD;">
+                            <span style="font-size:14px;font-weight:800;color:#43352B;">{{ f.label }}</span>
+                            <span style="padding:3px 10px;border-radius:999px;background:#F1E7DC;color:#8A7766;font-size:11.5px;font-weight:800;">{{ f.type }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- NEW_SCREENS_ANCHOR -->
+          </div>
+
+          <!-- ===== Detail column ===== -->
+          <sc-if value="{{ showDetailCol }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ detailColStyle }}">
+
+              <sc-if value="{{ showDetailEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px;text-align:center;">
+                  <span style="width:76px;height:76px;border-radius:24px;background:#FCEADB;display:flex;align-items:center;justify-content:center;">
+                    <span class="ms" style="font-size:40px;color:#E9B98E;font-variation-settings:'FILL' 1;">{{ emptyIcon }}</span>
+                  </span>
+                  <div style="font-size:15px;font-weight:800;color:#8A7666;max-width:240px;">{{ emptyText }}</div>
+                </div>
+              </sc-if>
+
+              <!-- Item detail -->
+              <sc-if value="{{ showItemDetail }}" hint-placeholder-val="{{ false }}">
+                <div data-screen-label="物品详情 Item detail" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+                  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ back }}" style="align-self:flex-start;border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FFF1E5;color:#C2591C;font-size:13px;font-weight:800;">
+                      <span class="ms" style="font-size:18px;">arrow_back</span>库存
+                    </button>
+                  </sc-if>
+                  <div>
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                      <div style="min-width:0;">
+                        <div style="font-size:22px;font-weight:900;color:#43352B;line-height:1.25;">{{ currentItem.name }}</div>
+                        <div style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;">
+                          <span style="padding:3px 11px;border-radius:999px;background:#FFE9D8;color:#C2591C;font-size:12px;font-weight:800;">{{ currentItem.cat }}</span>
+                          <span style="font-size:12.5px;font-weight:700;color:#A8917F;">{{ currentItem.brand }} · {{ currentItem.spec }}</span>
+                        </div>
+                      </div>
+                      <span style="{{ currentItem.badgeStyle }}">{{ currentItem.badge }}</span>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:150px;background:linear-gradient(140deg,#FFF3E6,#FFE7D1);border:1px solid #F8D9BE;border-radius:18px;padding:16px;">
+                      <div style="font-size:12.5px;font-weight:800;color:#B07640;">当前总库存</div>
+                      <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;">
+                        <span style="font-size:34px;font-weight:900;color:{{ currentItem.qtyColor }};">{{ currentItem.qty }}</span>
+                        <span style="font-size:15px;font-weight:800;color:#A8917F;">{{ currentItem.unit }}</span>
+                      </div>
+                    </div>
+                    <div style="flex:1;min-width:150px;background:#fff;border:1px solid #F0DFCD;border-radius:18px;padding:16px;">
+                      <div style="font-size:12.5px;font-weight:800;color:#8A7666;">最早过期</div>
+                      <div style="font-size:17px;font-weight:900;color:#43352B;margin-top:8px;">{{ currentItem.earliest }}</div>
+                      <div style="font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">默认存放 · {{ currentItem.loc }}</div>
+                    </div>
+                  </div>
+
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;">
+                    <sc-for list="{{ itemActions }}" as="a" hint-placeholder-count="4">
+                      <button onClick="{{ a.onClick }}" style="border:1px solid #F0DFCD;background:#fff;border-radius:15px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                        <span class="ms" style="font-size:23px;color:#EC6F2C;">{{ a.icon }}</span>
+                        <span style="font-size:11.5px;font-weight:800;color:#5C4C40;">{{ a.label }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+
+                  <div>
+                    <div style="font-size:15px;font-weight:900;color:#463B33;margin-bottom:10px;">批次库存 <span style="font-size:12px;font-weight:700;color:#B79C8A;">· 点击可开封/调整/丢弃</span></div>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                      <sc-for list="{{ lots }}" as="l" hint-placeholder-count="2">
+                        <div onClick="{{ l.onClick }}" style="background:#fff;border:1px solid #F0DFCD;border-radius:16px;padding:14px;cursor:pointer;">
+                          <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <span style="font-size:17px;font-weight:900;color:#43352B;">{{ l.q }}</span>
+                            <span style="{{ l.tagStyle }}">{{ l.st }}</span>
+                          </div>
+                          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;font-weight:700;color:#A8917F;">
+                            <span>过期 {{ l.exp }}</span><span>{{ l.loc }}</span><span>{{ l.opened }}</span>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                      <div style="font-size:15px;font-weight:900;color:#463B33;">猫咪偏好</div>
+                      <button onClick="{{ openPref }}" style="border:none;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:11px;background:#FFE9D8;color:#EC6F2C;font-size:12.5px;font-weight:800;"><span class="ms" style="font-size:16px;">add</span>记录偏好</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                      <sc-for list="{{ itemPrefs }}" as="p" hint-placeholder-count="3">
+                        <span style="{{ p.style }}">
+                          <span class="ms" style="font-size:16px;">{{ p.icon }}</span>{{ p.cat }} · {{ p.label }}
+                        </span>
+                      </sc-for>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="font-size:15px;font-weight:900;color:#463B33;margin-bottom:10px;">相关健康事件</div>
+                    <div style="background:#fff;border:1px solid #F0DFCD;border-radius:16px;padding:5px 0;">
+                      <sc-for list="{{ itemHealth }}" as="h" hint-placeholder-count="2">
+                        <div style="display:flex;align-items:center;gap:11px;padding:11px 15px;border-bottom:1px solid #F6EADD;">
+                          <span style="width:8px;height:8px;border-radius:999px;background:{{ h.dot }};flex-shrink:0;"></span>
+                          <span style="flex:1;min-width:0;font-size:13px;font-weight:800;color:#43352B;">{{ h.cat }} · {{ h.t }}</span>
+                          <span style="font-size:12px;font-weight:700;color:#A8917F;">{{ h.d }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- Cat detail -->
+              <sc-if value="{{ showCatDetail }}" hint-placeholder-val="{{ false }}">
+                <div data-screen-label="猫咪详情 Cat detail" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+                  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ back }}" style="align-self:flex-start;border:none;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:12px;background:#FFF1E5;color:#C2591C;font-size:13px;font-weight:800;">
+                      <span class="ms" style="font-size:18px;">arrow_back</span>猫咪
+                    </button>
+                  </sc-if>
+                  <div style="display:flex;align-items:center;gap:16px;">
+                    <span style="width:74px;height:74px;border-radius:24px;background:{{ currentCat.ring }};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;color:#fff;flex-shrink:0;box-shadow:0 10px 22px rgba(214,140,84,.2);">{{ currentCat.initial }}</span>
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:9px;">
+                        <span style="font-size:24px;font-weight:900;color:#43352B;">{{ currentCat.name }}</span>
+                        <span style="{{ currentCat.statusStyle }}">{{ currentCat.status }}</span>
+                      </div>
+                      <div style="font-size:13px;font-weight:700;color:#A8917F;margin-top:5px;">{{ currentCat.sub }}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:flex-start;gap:9px;padding:13px 15px;border-radius:16px;background:#FFF6E6;border:1px solid #F6E4BD;">
+                    <span class="ms" style="font-size:19px;color:#C99A1E;">sticky_note_2</span>
+                    <span style="font-size:13px;font-weight:700;color:#8F6E1E;line-height:1.5;">{{ currentCat.note }}</span>
+                  </div>
+
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#7A695B;margin-bottom:9px;">快速记录</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                      <sc-for list="{{ quickHealth }}" as="q" hint-placeholder-count="5">
+                        <button style="border:1px solid #F0DFCD;background:#fff;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:13px;font-size:13px;font-weight:800;color:#5C4C40;">
+                          <span class="ms" style="font-size:18px;color:#EC6F2C;">{{ q.icon }}</span>{{ q.label }}
+                        </button>
+                      </sc-for>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="font-size:15px;font-weight:900;color:#463B33;margin-bottom:10px;">健康时间线</div>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                      <sc-for list="{{ currentCat.events }}" as="e" hint-placeholder-count="3">
+                        <div style="background:#fff;border:1px solid #F0DFCD;border-radius:16px;padding:14px;display:flex;gap:12px;">
+                          <span style="width:38px;height:38px;border-radius:12px;background:{{ e.bg }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <span class="ms" style="font-size:20px;color:{{ e.color }};font-variation-settings:'FILL' 1;">{{ e.icon }}</span>
+                          </span>
+                          <div style="flex:1;min-width:0;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                              <span style="font-size:14px;font-weight:900;color:#43352B;">{{ e.t }}</span>
+                              <span style="{{ e.sevStyle }}">{{ e.sev }}</span>
+                            </div>
+                            <div style="font-size:12px;font-weight:700;color:#A8917F;margin-top:3px;">{{ e.d }}</div>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:160px;">
+                      <div style="font-size:13px;font-weight:900;color:#3F7B54;margin-bottom:8px;">喜欢的物品</div>
+                      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                        <sc-for list="{{ currentCat.likes }}" as="x" hint-placeholder-count="2">
+                          <span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#E2F3E5;color:#2E7D4F;font-size:12px;font-weight:800;">
+                            <span class="ms" style="font-size:15px;font-variation-settings:'FILL' 1;">favorite</span>{{ x }}
+                          </span>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="flex:1;min-width:160px;">
+                      <div style="font-size:13px;font-weight:900;color:#C2591C;margin-bottom:8px;">不喜欢的物品</div>
+                      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                        <sc-for list="{{ currentCat.dislikes }}" as="x" hint-placeholder-count="1">
+                          <span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#FFE2CF;color:#C2591C;font-size:12px;font-weight:800;">
+                            <span class="ms" style="font-size:15px;">block</span>{{ x }}
+                          </span>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+            </div>
+          </sc-if>
+        </div>
+
+        <!-- ===== Phone bottom nav ===== -->
+        <sc-if value="{{ showBottomNav }}" hint-placeholder-val="{{ false }}">
+          <div style="flex-shrink:0;display:flex;justify-content:space-around;align-items:center;padding:8px 6px 14px;background:#fff;border-top:1px solid #F3E3D2;">
+            <sc-for list="{{ navMain }}" as="n" hint-placeholder-count="5">
+              <button onClick="{{ n.onClick }}" style="border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;min-width:56px;">
+                <span style="{{ n.iconWrap }}">
+                  <span class="ms" style="font-size:23px;color:{{ n.color }};font-variation-settings:'FILL' {{ n.fill }};">{{ n.icon }}</span>
+                </span>
+                <span style="font-size:11px;font-weight:800;color:{{ n.color }};">{{ n.label }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+      </div>
+
+      <!-- ===== Scan overlay ===== -->
+      <sc-if value="{{ showScan }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;z-index:60;background:rgba(28,22,17,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;">
+          <button onClick="{{ closeModal }}" style="position:absolute;top:20px;right:20px;width:44px;height:44px;border:none;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;"><span class="ms" style="font-size:24px;">close</span></button>
+          <div style="color:#fff;font-size:16px;font-weight:800;margin-bottom:20px;">对准条码 / 二维码</div>
+          <div style="width:240px;height:240px;border-radius:28px;position:relative;background:rgba(255,255,255,.05);">
+            <span style="position:absolute;top:-2px;left:-2px;width:46px;height:46px;border-top:4px solid #FF9559;border-left:4px solid #FF9559;border-radius:28px 0 0 0;"></span>
+            <span style="position:absolute;top:-2px;right:-2px;width:46px;height:46px;border-top:4px solid #FF9559;border-right:4px solid #FF9559;border-radius:0 28px 0 0;"></span>
+            <span style="position:absolute;bottom:-2px;left:-2px;width:46px;height:46px;border-bottom:4px solid #FF9559;border-left:4px solid #FF9559;border-radius:0 0 0 28px;"></span>
+            <span style="position:absolute;bottom:-2px;right:-2px;width:46px;height:46px;border-bottom:4px solid #FF9559;border-right:4px solid #FF9559;border-radius:0 0 28px 0;"></span>
+            <span style="position:absolute;left:24px;right:24px;top:50%;height:2px;background:#FF9559;box-shadow:0 0 14px #FF9559;"></span>
+          </div>
+          <div style="color:rgba(255,255,255,.6);font-size:12.5px;font-weight:600;margin-top:18px;text-align:center;line-height:1.6;">系统内按 household + code 匹配物品<br>找到后进入对应操作流程</div>
+          <div style="display:flex;gap:10px;margin-top:24px;width:100%;max-width:320px;">
+            <button onClick="{{ closeModal }}" style="flex:1;border:1px solid rgba(255,255,255,.2);height:48px;border-radius:15px;background:transparent;color:#fff;font-size:14px;font-weight:800;">手动输入</button>
+            <button onClick="{{ closeModal }}" style="flex:1;border:none;height:48px;border-radius:15px;background:#FF9559;color:#fff;font-size:14px;font-weight:800;">创建并绑定</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===== Batch action sheet ===== -->
+      <sc-if value="{{ showLotSheet }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ closeModal }}" style="position:absolute;inset:0;z-index:60;background:rgba(40,28,18,.42);display:flex;align-items:flex-end;">
+          <div style="width:100%;background:#FFF8F1;border-radius:26px 26px 0 0;padding:20px 20px 26px;animation:popIn .26s ease;">
+            <div style="width:44px;height:5px;border-radius:999px;background:#E7D3BF;margin:0 auto 16px;"></div>
+            <sc-if value="{{ lotMenu }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:17px;font-weight:900;color:#43352B;margin-bottom:4px;">批次 · 8 罐</div>
+              <div style="font-size:12.5px;font-weight:700;color:#A8917F;margin-bottom:16px;">过期 2026-08-12 · 厨房柜 · 已开封</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button onClick="{{ confirmOpen }}" style="border:1px solid #F0DFCD;background:#fff;border-radius:15px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left;"><span class="ms" style="font-size:22px;color:#3F6BC0;">lock_open</span><span style="font-size:14.5px;font-weight:800;color:#43352B;">标记开封</span></button>
+                <button onClick="{{ setLotAdjust }}" style="border:1px solid #F0DFCD;background:#fff;border-radius:15px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left;"><span class="ms" style="font-size:22px;color:#B5870E;">tune</span><span style="font-size:14.5px;font-weight:800;color:#43352B;">调整数量</span></button>
+                <button onClick="{{ setLotDiscard }}" style="border:1px solid #F6CFCB;background:#fff;border-radius:15px;padding:14px 16px;display:flex;align-items:center;gap:12px;text-align:left;"><span class="ms" style="font-size:22px;color:#C53A30;">delete</span><span style="font-size:14.5px;font-weight:800;color:#C53A30;">丢弃批次</span></button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ lotAdjust }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:17px;font-weight:900;color:#43352B;margin-bottom:14px;">调整数量</div>
+              <div style="display:flex;gap:12px;margin-bottom:14px;">
+                <div style="flex:1;"><div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:6px;">调整后数量</div><input value="6" style="width:100%;height:46px;border:1px solid #ECD9C6;border-radius:13px;padding:0 14px;font-size:16px;font-weight:800;color:#43352B;background:#fff;"></div>
+                <div style="flex:1;"><div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:6px;">原数量</div><div style="height:46px;border-radius:13px;background:#F2E7DA;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:800;color:#9B8273;">8 罐</div></div>
+              </div>
+              <div style="margin-bottom:16px;"><div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:6px;">调整原因 <span style="color:#C53A30;">必填</span></div><textarea style="width:100%;height:70px;border:1px solid #ECD9C6;border-radius:13px;padding:10px 14px;font-size:14px;font-weight:600;color:#43352B;background:#fff;resize:none;font-family:inherit;">盘点发现实际剩余 6 罐</textarea></div>
+              <div style="display:flex;gap:10px;"><button onClick="{{ setLotMenu }}" style="flex:1;border:1px solid #ECD9C6;height:50px;border-radius:15px;background:#fff;color:#5C4C40;font-size:14px;font-weight:800;">返回</button><button onClick="{{ confirmAdjust }}" style="flex:2;border:none;height:50px;border-radius:15px;background:#FF9559;color:#fff;font-size:15px;font-weight:900;">确认调整</button></div>
+            </sc-if>
+            <sc-if value="{{ lotDiscard }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:17px;font-weight:900;color:#C53A30;margin-bottom:6px;">丢弃这一批次？</div>
+              <div style="font-size:13px;font-weight:700;color:#8A7666;line-height:1.6;margin-bottom:14px;">将把剩余 8 罐数量清零并标记为 discarded，创建 discard 流水。批次不会被硬删除。</div>
+              <div style="margin-bottom:16px;"><div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:6px;">丢弃原因</div><input value="已过期，整批处理" style="width:100%;height:46px;border:1px solid #ECD9C6;border-radius:13px;padding:0 14px;font-size:14px;font-weight:600;color:#43352B;background:#fff;"></div>
+              <div style="display:flex;gap:10px;"><button onClick="{{ setLotMenu }}" style="flex:1;border:1px solid #ECD9C6;height:50px;border-radius:15px;background:#fff;color:#5C4C40;font-size:14px;font-weight:800;">返回</button><button onClick="{{ confirmDiscard }}" style="flex:2;border:none;height:50px;border-radius:15px;background:#C53A30;color:#fff;font-size:15px;font-weight:900;">确认丢弃</button></div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===== Preference sheet ===== -->
+      <sc-if value="{{ showPrefSheet }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ closeModal }}" style="position:absolute;inset:0;z-index:60;background:rgba(40,28,18,.42);display:flex;align-items:flex-end;">
+          <div style="width:100%;background:#FFF8F1;border-radius:26px 26px 0 0;padding:20px 20px 26px;animation:popIn .26s ease;">
+            <div style="width:44px;height:5px;border-radius:999px;background:#E7D3BF;margin:0 auto 16px;"></div>
+            <div style="font-size:17px;font-weight:900;color:#43352B;margin-bottom:14px;">记录猫咪偏好</div>
+            <div style="margin-bottom:14px;"><div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:7px;">猫咪</div><select style="width:100%;height:46px;border:1px solid #ECD9C6;border-radius:13px;padding:0 12px;font-size:14px;font-weight:700;color:#43352B;background:#fff;"><option>麻薯</option><option>团子</option><option>煤球</option><option>橘子</option></select></div>
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:7px;">评分</div>
+              <div style="display:flex;gap:6px;"><span class="ms" style="font-size:30px;color:#F2B441;font-variation-settings:'FILL' 1;">star</span><span class="ms" style="font-size:30px;color:#F2B441;font-variation-settings:'FILL' 1;">star</span><span class="ms" style="font-size:30px;color:#F2B441;font-variation-settings:'FILL' 1;">star</span><span class="ms" style="font-size:30px;color:#F2B441;font-variation-settings:'FILL' 1;">star</span><span class="ms" style="font-size:30px;color:#E7D3BF;">star</span></div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:7px;">喜好</div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                <sc-for list="{{ prefLabels }}" as="p" hint-placeholder-count="5"><span style="{{ p.style }}">{{ p.label }}</span></sc-for>
+              </div>
+            </div>
+            <div style="margin-bottom:18px;">
+              <div style="font-size:12.5px;font-weight:800;color:#7A695B;margin-bottom:7px;">反应标签</div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                <sc-for list="{{ reactionTags }}" as="r" hint-placeholder-count="6"><span style="{{ r.style }}">{{ r.label }}</span></sc-for>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;"><button onClick="{{ closeModal }}" style="flex:1;border:1px solid #ECD9C6;height:50px;border-radius:15px;background:#fff;color:#5C4C40;font-size:14px;font-weight:800;">取消</button><button onClick="{{ savePref }}" style="flex:2;border:none;height:50px;border-radius:15px;background:#FF9559;color:#fff;font-size:15px;font-weight:900;">保存偏好</button></div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+   </div>
+  </div>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:#43352B;color:#fff;padding:13px 22px;border-radius:16px;font-size:14px;font-weight:800;box-shadow:0 14px 30px rgba(67,53,43,.34);display:flex;align-items:center;gap:9px;z-index:50;animation:popIn .25s ease;">
+      <span class="ms" style="font-size:20px;color:#7FE0A6;font-variation-settings:'FILL' 1;">check_circle</span>{{ toast }}
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { device: 'ipad', screen: 'dashboard', itemId: 'i1', catId: 'c1', detailOpen: false, filter: '全部', toast: '', scale: 1,
+    modal: null, lotAction: 'menu', inboundDone: false, consumeState: 'form', consumeQty: 2, authTab: 'login' };
+
+  componentDidMount() { this._resize = () => this.measure(); window.addEventListener('resize', this._resize); this.measure(); }
+  componentWillUnmount() { window.removeEventListener('resize', this._resize); }
+  measure() {
+    const el = document.querySelector('[data-pawscale]');
+    if (!el) return;
+    const avail = el.clientWidth - 44;
+    const ow = this.state.device === 'phone' ? 418 : 1190;
+    const sc = Math.min(1, avail / ow);
+    if (Math.abs(sc - this.state.scale) > 0.004) this.setState({ scale: sc });
+  }
+
+  cats = [
+    { id:'c1', name:'麻薯', initial:'麻', ring:'#FF9F6B', status:'观察中', statusTone:'amber', sub:'母 · 3 岁 · 4.2 kg', note:'最近偶有软便，正在观察换粮反应',
+      likes:['ZIWI 鹿肉主食罐','喵福 三文鱼冻干'], dislikes:['渴望 六种鱼 猫粮'],
+      events:[
+        {t:'呕吐 · 黄色泡沫', d:'06-26 08:12', icon:'sick', sevTone:'red'},
+        {t:'软便', d:'06-24 21:30', icon:'water_drop', sevTone:'amber'},
+        {t:'换粮观察开始', d:'06-20 19:00', icon:'restaurant', sevTone:'green'},
+      ] },
+    { id:'c2', name:'团子', initial:'团', ring:'#6FA8E8', status:'正常', statusTone:'green', sub:'公 · 5 岁 · 5.6 kg', note:'状态稳定，食欲与精神良好',
+      likes:['渴望 六种鱼 猫粮'], dislikes:[],
+      events:[ {t:'体重记录 5.6 kg', d:'06-22 10:00', icon:'monitoring', sevTone:'green'}, {t:'驱虫', d:'06-01 09:30', icon:'medication', sevTone:'green'} ] },
+    { id:'c3', name:'煤球', initial:'煤', ring:'#A88BE0', status:'康复中', statusTone:'blue', sub:'公 · 2 岁 · 3.8 kg', note:'结膜炎用药中，每日点眼两次',
+      likes:['ZIWI 鹿肉主食罐'], dislikes:['希尔斯 i/d 处方罐'],
+      events:[ {t:'就医 · 结膜炎复查', d:'06-25 15:00', icon:'local_hospital', sevTone:'amber'}, {t:'用药 · 眼药水', d:'06-25 21:00', icon:'medication', sevTone:'green'} ] },
+    { id:'c4', name:'橘子', initial:'橘', ring:'#F2B441', status:'正常', statusTone:'green', sub:'母 · 4 岁 · 4.9 kg', note:'食欲良好，喜欢主食罐',
+      likes:['ZIWI 鹿肉主食罐','露安适 玉米豆腐猫砂'], dislikes:[],
+      events:[ {t:'体重记录 4.9 kg', d:'06-18 10:00', icon:'monitoring', sevTone:'green'} ] },
+  ];
+
+  items = [
+    { id:'i1', name:'ZIWI 巅峰 鹿肉主食罐', cat:'主食罐', brand:'ZIWI', spec:'185g/罐', qty:12, unit:'罐', loc:'厨房柜', earliest:'2026-08-12', tone:'amber', badge:'临期' },
+    { id:'i2', name:'渴望 六种鱼 猫粮', cat:'猫粮', brand:'Orijen', spec:'1.8kg/袋', qty:2, unit:'袋', loc:'客厅储物柜', earliest:'2027-03-01', tone:'green', badge:'正常' },
+    { id:'i3', name:'K9 Natural 牛肉冻干', cat:'冻干', brand:'K9', spec:'142g/袋', qty:0, unit:'袋', loc:'厨房柜', earliest:'—', tone:'low', badge:'缺货' },
+    { id:'i4', name:"希尔斯 i/d 处方罐", cat:'处方', brand:"Hill's", spec:'156g/罐', qty:8, unit:'罐', loc:'药箱', earliest:'2026-06-20', tone:'red', badge:'已过期' },
+    { id:'i5', name:'露安适 玉米豆腐猫砂', cat:'猫砂', brand:'露安适', spec:'6L/袋', qty:5, unit:'袋', loc:'猫砂区', earliest:'—', tone:'green', badge:'正常' },
+    { id:'i6', name:'喵福 三文鱼冻干零食', cat:'冻干', brand:'喵福', spec:'50g/袋', qty:1, unit:'袋', loc:'厨房柜', earliest:'2026-09-30', tone:'low', badge:'低库存' },
+  ];
+
+  badge(tone) {
+    const m = {
+      green:{bg:'#E2F3E5',c:'#2E7D4F'}, amber:{bg:'#FFF0C9',c:'#A9790B'},
+      red:{bg:'#FBDADA',c:'#C53A30'}, low:{bg:'#FFE2CF',c:'#C2591C'},
+      blue:{bg:'#E2ECFF',c:'#3A66B0'}, neutral:{bg:'#EFE7DE',c:'#8A7766'},
+    };
+    const x = m[tone] || m.neutral;
+    return { background:x.bg, color:x.c, padding:'3px 11px', borderRadius:'999px', fontSize:'12px', fontWeight:800, whiteSpace:'nowrap', display:'inline-flex', alignItems:'center', gap:'4px' };
+  }
+
+  nav(s) { this.setState({ screen:s, detailOpen:false }); }
+  openItem(id) { this.setState({ screen:'inventory', itemId:id, detailOpen:true }); }
+  openCat(id) { this.setState({ screen:'cats', catId:id, detailOpen:true }); }
+  back() { this.setState({ detailOpen:false }); }
+  setDevice(d) { this.setState({ device:d, detailOpen:false }, () => this.measure()); }
+  setFilter(f) { this.setState({ filter:f }); }
+  flash(msg) { this.setState({ toast:msg }); clearTimeout(this._t); this._t = setTimeout(()=>this.setState({toast:''}), 2400); }
+  openScan() { this.setState({ modal:'scan' }); }
+  openLot() { this.setState({ modal:'lot', lotAction:'menu' }); }
+  setLotAction(a) { this.setState({ lotAction:a }); }
+  openPref() { this.setState({ modal:'pref' }); }
+  closeModal() { this.setState({ modal:null }); }
+  confirmModal(msg) { this.setState({ modal:null }); this.flash(msg); }
+  setConsumeQty(v) { this.setState({ consumeQty: Math.max(0, parseInt(v,10) || 0) }); }
+  doInbound() { this.setState({ inboundDone:true }); }
+  resetInbound() { this.setState({ inboundDone:false }); }
+  doConsume() { this.setState({ consumeState:'success' }); }
+  resetConsume() { this.setState({ consumeState:'form' }); }
+  setAuthTab(t) { this.setState({ authTab:t }); }
+  login() { this.setState({ screen:'dashboard', modal:null }); }
+  logout() { this.setState({ screen:'login', modal:null }); }
+
+  renderVals() {
+    const s = this.state;
+    const isPhone = s.device === 'phone';
+    const isIpad = s.device === 'ipad';
+    const isMaster = s.screen === 'inventory' || s.screen === 'cats';
+    const phoneDetail = isPhone && s.detailOpen;
+    const currentItem = this.items.find(i=>i.id===s.itemId) || null;
+    const currentCat = this.cats.find(c=>c.id===s.catId) || null;
+
+    // device frame (scaled to fit available width)
+    const scale = this.state.scale ?? 1;
+    const ow = isPhone ? 418 : 1190;
+    const oh = isPhone ? 838 : 834;
+    const frameStyle = {
+      position:'absolute', top:0, left:0, width:ow+'px', height:oh+'px', boxSizing:'border-box',
+      background:'#332B24', borderRadius: isPhone ? '48px' : '32px', padding: isPhone ? '13px' : '15px',
+      boxShadow:'0 30px 60px rgba(120,70,30,.28)', transform:`scale(${scale})`, transformOrigin:'top left',
+    };
+    const scaleWrapStyle = { position:'relative', width:(ow*scale)+'px', height:(oh*scale)+'px', margin:'0 auto', flexShrink:0 };
+    const screenStyle = isPhone
+      ? { width:'392px', height:'812px', borderRadius:'36px', overflow:'hidden', background:'#FFF6EE', display:'flex', position:'relative' }
+      : { width:'1160px', height:'804px', borderRadius:'20px', overflow:'hidden', background:'#FFF6EE', display:'flex', position:'relative' };
+    const shellStyle = { width:'100%', height:'100%', display:'flex', flexDirection: isPhone ? 'column' : 'row', minWidth:0, minHeight:0 };
+    const contentAreaStyle = isPhone
+      ? { flex:1, minHeight:0, overflowY:'auto', background:'#FFF6EE' }
+      : { flex:1, minWidth:0, height:'100%', display: isMaster ? 'flex' : 'block', overflow: isMaster ? 'hidden' : 'auto', background:'#FFF6EE' };
+    let primaryColStyle;
+    if (isPhone) primaryColStyle = { width:'100%' };
+    else if (isMaster) primaryColStyle = { width:'412px', flexShrink:0, height:'100%', overflowY:'auto', borderRight:'1px solid #F1DECB' };
+    else primaryColStyle = { width:'100%' };
+    const detailColStyle = isPhone ? { width:'100%' } : { flex:1, minWidth:0, height:'100%', overflowY:'auto' };
+
+    const segBase = { border:'none', display:'inline-flex', alignItems:'center', gap:'6px', padding:'8px 14px', borderRadius:'11px', fontSize:'13px', fontWeight:800, fontFamily:'inherit', cursor:'pointer' };
+    const segActive = { ...segBase, background:'#fff', color:'#EC6F2C', boxShadow:'0 2px 6px rgba(150,90,40,.16)' };
+    const segIdle = { ...segBase, background:'transparent', color:'#9B8273' };
+
+    // flags
+    const showDashboard = s.screen==='dashboard';
+    const showInventoryList = s.screen==='inventory' && !phoneDetail;
+    const showCatsList = s.screen==='cats' && !phoneDetail;
+    const showDetailCol = isIpad ? isMaster : (phoneDetail && (currentItem||currentCat));
+    const showItemDetail = s.screen==='inventory' && !!currentItem && (isIpad || phoneDetail);
+    const showCatDetail = s.screen==='cats' && !!currentCat && (isIpad || phoneDetail);
+    const showDetailEmpty = isIpad && isMaster && !showItemDetail && !showCatDetail;
+    const bare = s.screen === 'login';
+    const consumeStock = 12;
+    const consumeOver = s.consumeQty > consumeStock;
+    const members = [
+      {name:'主人', email:'owner@pawstock', role:'拥有者', tone:'low', initial:'主', ring:'#FF9F6B', you:true},
+      {name:'阿杰', email:'jie@pawstock', role:'管理员', tone:'blue', initial:'杰', ring:'#6FA8E8', you:false},
+      {name:'小敏', email:'min@pawstock', role:'成员', tone:'green', initial:'敏', ring:'#5FB985', you:false},
+      {name:'访客', email:'guest@pawstock', role:'只读', tone:'neutral', initial:'访', ring:'#B9A892', you:false},
+    ].map(m => ({ ...m, roleStyle:this.badge(m.tone), youLabel: m.you ? '（我）' : '' }));
+    const invites = [
+      {code:'PAW-7Q2X', role:'成员', meta:'2026-07-15 到期', tone:'green', used:false},
+      {code:'PAW-K9MD', role:'管理员', meta:'已使用 · 阿杰', tone:'neutral', used:true},
+    ].map(i => ({ ...i, roleStyle:{ ...this.badge(i.tone), padding:'2px 9px', fontSize:'11.5px' } }));
+    const fieldDefs = [
+      {entity:'猫咪', icon:'pets', fields:[{label:'毛色', type:'文本'},{label:'过敏源', type:'多选'},{label:'是否易吐', type:'开关'}]},
+      {entity:'物品', icon:'inventory_2', fields:[{label:'蛋白来源', type:'单选'},{label:'是否处方', type:'开关'},{label:'购买渠道', type:'文本'}]},
+      {entity:'批次', icon:'inventory', fields:[{label:'订单号', type:'文本'},{label:'购买平台', type:'单选'}]},
+      {entity:'健康事件', icon:'medical_services', fields:[{label:'精神状态', type:'评分'},{label:'是否拍照', type:'开关'}]},
+    ];
+    const healthTypes = ['呕吐','软便','腹泻','食欲下降','用药','就医','疫苗','驱虫','体重','咳嗽','皮肤','其他'].map((t,idx) => ({
+      label:t,
+      style: idx===0
+        ? { padding:'8px 14px', borderRadius:'13px', background:'#FF9559', color:'#fff', fontSize:'13px', fontWeight:800 }
+        : { padding:'8px 14px', borderRadius:'13px', background:'#FBF1E7', color:'#7A695B', fontSize:'13px', fontWeight:800, border:'1px solid #F0E0CE' },
+    }));
+    const chipOn = { padding:'7px 13px', borderRadius:'12px', background:'#FF9559', color:'#fff', fontSize:'12.5px', fontWeight:800 };
+    const chipOff = { padding:'7px 13px', borderRadius:'12px', background:'#fff', color:'#7A695B', fontSize:'12.5px', fontWeight:800, border:'1px solid #F0E0CE' };
+    const prefLabels = ['爱吃','喜欢','一般','不喜欢','拒食'].map((p,idx) => ({ label:p, style: idx===0 ? chipOn : chipOff }));
+    const reactionTags = ['呕吐','软便','腹泻','过敏','吃得快','没兴趣'].map((r,idx) => ({ label:r, style: idx===4 ? chipOn : chipOff }));
+
+    // metrics
+    const metricTone = {
+      low:{bg:'#FFF1E6',bd:'#FBD9BE',ic:'#E07A2E',v:'#B65416'},
+      amber:{bg:'#FFF7E0',bd:'#F6E2A8',ic:'#B5870E',v:'#8F6A07'},
+      red:{bg:'#FDECEC',bd:'#F6C9C5',ic:'#D14B3F',v:'#B23A2F'},
+      blue:{bg:'#EAF1FF',bd:'#CBDBFB',ic:'#3F6BC0',v:'#33559C'},
+    };
+    const mDef = [
+      {label:'低库存', value:3, sub:'需检查库存', icon:'inventory_2', tone:'low', screen:'inventory'},
+      {label:'待补货', value:2, sub:'补货清单', icon:'shopping_cart', tone:'low', screen:'shopping'},
+      {label:'临期', value:4, sub:'30 天内', icon:'schedule', tone:'amber', screen:'expiring'},
+      {label:'已过期', value:1, sub:'优先处理', icon:'error', tone:'red', screen:'expiring'},
+      {label:'未读通知', value:5, sub:'站内提醒', icon:'notifications', tone:'blue', screen:'notifications'},
+    ];
+    const metrics = mDef.map(m => {
+      const t = metricTone[m.tone];
+      return { ...m, iconColor:t.ic, valColor:t.v,
+        cardStyle:{ flex:'1 1 132px', minWidth:'128px', textAlign:'left', border:`1px solid ${t.bd}`, background:t.bg, borderRadius:'18px', padding:'15px', cursor:'pointer' },
+        onClick:()=>this.nav(m.screen) };
+    });
+
+    const qDef = [
+      {label:'入库', icon:'add_circle', screen:'inbound', bg:'#FF9559', glow:'rgba(255,138,76,.4)'},
+      {label:'消耗', icon:'restaurant', screen:'consume', bg:'#5FA9DE', glow:'rgba(95,169,222,.4)'},
+      {label:'健康', icon:'medical_services', screen:'cats', bg:'#5FB985', glow:'rgba(95,185,133,.4)'},
+      {label:'补货', icon:'shopping_cart', screen:'shopping', bg:'#F2B441', glow:'rgba(242,180,65,.4)'},
+    ];
+    const quickActions = qDef.map(q => ({ ...q, onClick:()=>this.nav(q.screen) }));
+
+    const cats = this.cats.map(c => ({
+      ...c, statusStyle:this.badge(c.statusTone), onClick:()=>this.openCat(c.id),
+      cardStyle:{ border: (isIpad && s.catId===c.id && s.screen==='cats') ? '2px solid #FF9559' : '1px solid #F4E5D6', background:'#fff', borderRadius:'18px', padding:'13px 15px', display:'flex', alignItems:'center', gap:'13px', boxShadow:'0 6px 16px rgba(214,140,84,.06)', cursor:'pointer', textAlign:'left' },
+    }));
+
+    const movements = [
+      {item:'ZIWI 鹿肉主食罐', type:'入库', date:'04-12', who:'你', qty:'+12 罐', icon:'add', tone:'green'},
+      {item:'渴望 六种鱼 猫粮', type:'消耗', date:'06-22', who:'团子', qty:'-1 袋', icon:'restaurant', tone:'low'},
+      {item:'希尔斯 i/d 处方罐', type:'丢弃', date:'06-20', who:'你', qty:'-4 罐', icon:'delete', tone:'red'},
+      {item:'喵福 三文鱼冻干', type:'入库', date:'06-15', who:'你', qty:'+2 袋', icon:'add', tone:'green'},
+    ].map(m => {
+      const map = {green:{bg:'#E6F4E9',c:'#2E7D4F'}, low:{bg:'#FFEFE2',c:'#C2591C'}, red:{bg:'#FBE3E1',c:'#C53A30'}};
+      const x = map[m.tone];
+      return { ...m, bg:x.bg, color:x.c };
+    });
+
+    const chipNames = ['全部','主食罐','猫粮','冻干','猫砂','处方'];
+    const filterChips = chipNames.map(name => ({
+      label:name, onClick:()=>this.setFilter(name),
+      style: s.filter===name
+        ? { border:'none', background:'#43352B', color:'#fff', padding:'8px 15px', borderRadius:'13px', fontSize:'13px', fontWeight:800, whiteSpace:'nowrap', cursor:'pointer', fontFamily:'inherit' }
+        : { border:'1px solid #EFDDCB', background:'#fff', color:'#7A695B', padding:'8px 15px', borderRadius:'13px', fontSize:'13px', fontWeight:800, whiteSpace:'nowrap', cursor:'pointer', fontFamily:'inherit' },
+    }));
+
+    const filteredItems = this.items.filter(i => s.filter==='全部' || i.cat===s.filter).map(i => ({
+      ...i, badgeStyle:this.badge(i.tone), qtyColor: i.qty===0 ? '#C2591C' : '#43352B', onClick:()=>this.openItem(i.id),
+      cardStyle:{ width:'100%', textAlign:'left', cursor:'pointer', border: (isIpad && s.itemId===i.id && s.screen==='inventory') ? '2px solid #FF9559' : '1px solid #F4E5D6', background:'#fff', borderRadius:'18px', padding:'15px', boxShadow:'0 6px 16px rgba(214,140,84,.06)', fontFamily:'inherit' },
+    }));
+
+    // item detail sub-data
+    const itemActions = [
+      {label:'入库', icon:'add_circle', onClick:()=>this.nav('inbound')},
+      {label:'消耗', icon:'restaurant', onClick:()=>this.nav('consume')},
+      {label:'编辑', icon:'edit', onClick:()=>this.nav('itemForm')},
+      {label:'条码', icon:'qr_code_scanner', onClick:()=>this.openScan()},
+    ];
+    const lots = [
+      {q:'8 罐', exp:'2026-08-12', loc:'厨房柜', st:'临期', tone:'amber', opened:'已开封'},
+      {q:'4 罐', exp:'2027-04-01', loc:'客厅储物柜', st:'正常', tone:'green', opened:'未开封'},
+    ].map(l => ({ ...l, tagStyle:this.badge(l.tone), onClick:()=>this.openLot() }));
+    const itemPrefs = [
+      {cat:'麻薯', label:'爱吃', icon:'favorite', tone:'green'},
+      {cat:'橘子', label:'喜欢', icon:'thumb_up', tone:'green'},
+      {cat:'团子', label:'一般', icon:'remove', tone:'neutral'},
+    ].map(p => {
+      const b = this.badge(p.tone);
+      return { ...p, style:{ ...b, padding:'7px 12px', borderRadius:'999px', fontSize:'12.5px' } };
+    });
+    const itemHealth = [
+      {cat:'麻薯', t:'呕吐', d:'06-26', dot:'#E0483B'},
+      {cat:'麻薯', t:'软便', d:'06-24', dot:'#E2A60E'},
+    ];
+
+    // cat detail
+    const sevMap = {red:{bg:'#FBE3E1',c:'#C53A30',label:'高'}, amber:{bg:'#FFF3CF',c:'#A9790B',label:'中'}, green:{bg:'#E6F4E9',c:'#2E7D4F',label:'低'}};
+    const decoratedCat = currentCat ? {
+      ...currentCat, statusStyle:this.badge(currentCat.statusTone),
+      events: currentCat.events.map(e => {
+        const sv = sevMap[e.sevTone];
+        return { ...e, bg:sv.bg, color:sv.c, sev:sv.label, sevStyle:{ ...this.badge(e.sevTone), padding:'2px 9px', fontSize:'11.5px' } };
+      }),
+    } : null;
+    const quickHealth = [
+      {label:'呕吐', icon:'sick'}, {label:'软便', icon:'water_drop'}, {label:'用药', icon:'medication'}, {label:'就医', icon:'local_hospital'}, {label:'体重', icon:'monitoring'},
+    ].map(q => ({ ...q, onClick:()=>this.nav('healthForm') }));
+
+    const decoratedItem = currentItem ? { ...currentItem, badgeStyle:this.badge(currentItem.tone), qtyColor: currentItem.qty===0 ? '#C2591C' : '#43352B' } : null;
+
+    // shopping
+    const shoppingItems = [
+      {name:'K9 Natural 牛肉冻干', reason:'缺货', reasonTone:'red', qty:'2 袋', status:'需要', statusTone:'low', action:'加入清单'},
+      {name:'露安适 豆腐猫砂', reason:'低库存', reasonTone:'low', qty:'4 袋', status:'已下单', statusTone:'blue', action:'去入库'},
+      {name:'喵福 三文鱼冻干', reason:'手动', reasonTone:'neutral', qty:'1 袋', status:'需要', statusTone:'low', action:'加入清单'},
+    ].map(s2 => ({ ...s2, reasonStyle:{ ...this.badge(s2.reasonTone), padding:'2px 9px', fontSize:'11.5px' }, statusStyle:this.badge(s2.statusTone) }));
+
+    // notifications
+    const notifTone = {red:{bg:'#FDECEC',c:'#D14B3F'}, amber:{bg:'#FFF7E0',c:'#B5870E'}, low:{bg:'#FFF1E6',c:'#E07A2E'}, blue:{bg:'#EAF1FF',c:'#3F6BC0'}};
+    const notifications = [
+      {title:'1 个批次已过期', body:'希尔斯 i/d 处方罐 · 建议尽快处理', time:'今天 09:00', tone:'red', icon:'error', unread:true},
+      {title:'4 个批次即将过期', body:'按 30 天提醒窗口计算', time:'今天 09:00', tone:'amber', icon:'schedule', unread:true},
+      {title:'3 个物品需要补货', body:'库存为 0 或低于阈值', time:'昨天 09:00', tone:'low', icon:'inventory_2', unread:true},
+      {title:'麻薯 记录了健康事件', body:'呕吐 · 高', time:'06-26 08:12', tone:'red', icon:'pets', unread:false},
+    ].map(n => {
+      const t = notifTone[n.tone];
+      return { ...n, iconBg:t.bg, iconColor:t.c,
+        cardStyle:{ display:'flex', gap:'12px', alignItems:'flex-start', background:'#fff', border: n.unread ? '1px solid #FAD9C0' : '1px solid #F4E5D6', borderRadius:'18px', padding:'14px', boxShadow:'0 6px 16px rgba(214,140,84,.06)' } };
+    });
+
+    const settingsGroups = [
+      {label:'家庭设置', sub:'名称、时区、提醒天数', icon:'home', go:()=>this.flash('家庭设置（原型）')},
+      {label:'成员与邀请', sub:'4 位成员 · owner', icon:'group', go:()=>this.nav('members')},
+      {label:'物品分类', sub:'11 个分类', icon:'category', go:()=>this.flash('分类管理（原型）')},
+      {label:'存放位置', sub:'7 个位置', icon:'location_on', go:()=>this.flash('位置管理（原型）')},
+      {label:'自定义字段', sub:'猫 / 物品 / 批次 / 事件', icon:'tune', go:()=>this.nav('customFields')},
+      {label:'数据导出', sub:'下载备份', icon:'download', go:()=>this.flash('已导出数据（原型）')},
+      {label:'通知设置', sub:'低库存 · 临期 · 过期', icon:'notifications', go:()=>this.flash('通知设置（原型）')},
+    ].map(g => ({ ...g, onClick:g.go }));
+
+    const navDef = [
+      {key:'dashboard', label:'首页', icon:'home'},
+      {key:'inventory', label:'库存', icon:'inventory_2'},
+      {key:'inbound', label:'入库', icon:'add_circle'},
+      {key:'consume', label:'消耗', icon:'restaurant'},
+      {key:'cats', label:'猫咪', icon:'pets'},
+      {key:'expiring', label:'临期/过期', icon:'schedule', badge:'5'},
+      {key:'shopping', label:'补货', icon:'shopping_cart', badge:'2'},
+      {key:'notifications', label:'通知', icon:'notifications', badge:'5'},
+      {key:'settings', label:'设置', icon:'settings'},
+    ];
+    const navAll = navDef.map(n => {
+      const active = s.screen===n.key;
+      return { ...n, fill: active ? 1 : 0, onClick:()=>this.nav(n.key),
+        rowStyle:{ width:'100%', border:'none', cursor:'pointer', display:'flex', alignItems:'center', gap:'12px', padding:'11px 12px', borderRadius:'14px', fontSize:'14px', fontFamily:'inherit',
+          background: active ? '#FFE9D8' : 'transparent', color: active ? '#EC6F2C' : '#6E5E51', fontWeight: active ? 800 : 600 } };
+    });
+    const navMain = navDef.slice(0,5).map(n => {
+      const active = s.screen===n.key;
+      return { ...n, fill: active ? 1 : 0, color: active ? '#EC6F2C' : '#A08B7B', onClick:()=>this.nav(n.key),
+        iconWrap:{ display:'flex', alignItems:'center', justifyContent:'center', width:'48px', height:'30px', borderRadius:'11px', background: active ? '#FFE9D8' : 'transparent' } };
+    });
+
+    return {
+      isPhone, isIpad,
+      frameStyle, scaleWrapStyle, screenStyle, shellStyle, contentAreaStyle, primaryColStyle, detailColStyle,
+      phoneBtnStyle: isPhone ? segActive : segIdle, ipadBtnStyle: isIpad ? segActive : segIdle,
+      showPhone:()=>this.setDevice('phone'), showIpad:()=>this.setDevice('ipad'),
+      goNotifications:()=>this.nav('notifications'), goSettings:()=>this.nav('settings'), goCats:()=>this.nav('cats'),
+      back:()=>this.back(), markAllRead:()=>this.flash('已全部标记为已读'),
+      openScan:()=>this.openScan(), closeModal:()=>this.closeModal(),
+      doInbound:()=>this.doInbound(), resetInbound:()=>this.resetInbound(),
+      doConsume:()=>this.doConsume(), resetConsume:()=>this.resetConsume(),
+      setConsumeQty:(e)=>this.setConsumeQty(e.target.value),
+      login:()=>this.login(), logout:()=>this.logout(),
+      goInventory:()=>this.nav('inventory'), goDashboard:()=>this.nav('dashboard'),
+      goSettings2:()=>this.nav('settings'), goCats2:()=>this.nav('cats'),
+      setLotMenu:()=>this.setLotAction('menu'), setLotAdjust:()=>this.setLotAction('adjust'), setLotDiscard:()=>this.setLotAction('discard'),
+      openPref:()=>this.openPref(),
+      confirmOpen:()=>this.confirmModal('已标记开封 · 创建 open 流水'),
+      confirmAdjust:()=>this.confirmModal('已调整库存 · 创建 adjust 流水'),
+      confirmDiscard:()=>this.confirmModal('已丢弃批次 · 创建 discard 流水'),
+      savePref:()=>this.confirmModal('已保存偏好'),
+      saveItem:()=>{ this.nav('inventory'); this.flash('已保存物品'); },
+      saveHealth:()=>{ this.nav('cats'); this.flash('已记录健康事件'); },
+      householdName:'喵窝之家', role:'拥有者',
+      showDashboard, showInventoryList, showCatsList, showDetailCol, showItemDetail, showCatDetail, showDetailEmpty,
+      showInbound:s.screen==='inbound', showConsume:s.screen==='consume', showExpiring:s.screen==='expiring',
+      showShopping:s.screen==='shopping', showNotifications:s.screen==='notifications', showSettings:s.screen==='settings',
+      showLogin:bare, bare, showSidebar:isIpad && !bare, showPhoneHeader:isPhone && !bare, showBottomNav:isPhone && !bare,
+      showItemForm:s.screen==='itemForm', showHealthForm:s.screen==='healthForm', showMembers:s.screen==='members', showCustomFields:s.screen==='customFields',
+      authTab:s.authTab, isLoginTab:s.authTab==='login', showRegisterFields:s.authTab==='register', authCta:s.authTab==='login'?'登录':'创建账号', setLoginTab:()=>this.setAuthTab('login'), setRegisterTab:()=>this.setAuthTab('register'),
+      loginTabStyle: s.authTab==='login' ? {flex:1,height:'42px',border:'none',borderRadius:'12px',background:'#fff',color:'#EC6F2C',fontSize:'14px',fontWeight:800,fontFamily:'inherit',boxShadow:'0 2px 6px rgba(150,90,40,.14)'} : {flex:1,height:'42px',border:'none',borderRadius:'12px',background:'transparent',color:'#9B8273',fontSize:'14px',fontWeight:800,fontFamily:'inherit'},
+      registerTabStyle: s.authTab==='register' ? {flex:1,height:'42px',border:'none',borderRadius:'12px',background:'#fff',color:'#EC6F2C',fontSize:'14px',fontWeight:800,fontFamily:'inherit',boxShadow:'0 2px 6px rgba(150,90,40,.14)'} : {flex:1,height:'42px',border:'none',borderRadius:'12px',background:'transparent',color:'#9B8273',fontSize:'14px',fontWeight:800,fontFamily:'inherit'},
+      inboundDone:s.inboundDone, inboundForm:!s.inboundDone, consumeForm:s.consumeState==='form', consumeSuccess:s.consumeState==='success',
+      consumeQty:s.consumeQty, consumeStock, consumeOver, consumeDisabled: consumeOver || s.consumeQty<=0,
+      consumeBtnStyle: (consumeOver || s.consumeQty<=0)
+        ? { border:'none', height:'54px', borderRadius:'17px', background:'#E7DACE', color:'#B7A595', fontSize:'16px', fontWeight:900, fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', cursor:'not-allowed' }
+        : { border:'none', height:'54px', borderRadius:'17px', background:'#5FA9DE', color:'#fff', fontSize:'16px', fontWeight:900, fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', boxShadow:'0 12px 24px rgba(95,169,222,.32)', cursor:'pointer' },
+      consumeRemain: consumeStock - s.consumeQty,
+      showScan:s.modal==='scan', showLotSheet:s.modal==='lot', showPrefSheet:s.modal==='pref',
+      lotMenu:s.lotAction==='menu', lotAdjust:s.lotAction==='adjust', lotDiscard:s.lotAction==='discard',
+      members, invites, fieldDefs, healthTypes, prefLabels, reactionTags,
+      emptyIcon: s.screen==='cats' ? 'pets' : 'inventory_2',
+      emptyText: s.screen==='cats' ? '选择左侧猫咪查看档案、健康时间线与偏好' : '选择左侧物品查看库存批次、流水与偏好',
+      metrics, quickActions, cats, movements, filterChips, filteredItems, navAll, navMain,
+      currentItem: decoratedItem, currentCat: decoratedCat,
+      itemActions, lots, itemPrefs, itemHealth, quickHealth,
+      shoppingItems, notifications, settingsGroups,
+      expiredLots: [ {name:"希尔斯 i/d 处方罐", qty:'8 罐', loc:'药箱', exp:'2026-06-20', days:'已过期 9 天', tag:'已过期'} ],
+      expiringLots: [
+        {name:'ZIWI 鹿肉主食罐', qty:'8 罐', loc:'厨房柜', exp:'2026-08-12', days:'剩 44 天', tag:'临期'},
+        {name:'喵福 三文鱼冻干', qty:'1 袋', loc:'厨房柜', exp:'2026-09-30', days:'剩 93 天', tag:'临期'},
+      ],
+      hasToast: !!s.toast, toast: s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ const fakeCameraVideoPath = resolve(process.cwd(), "tests/e2e/fixtures/scan-code
 export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 60_000,
+  workers: 1,
   expect: {
     timeout: 5_000,
   },
@@ -23,6 +24,7 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-chrome",
+      testMatch: /.*acceptance\.spec\.ts/,
       use: {
         ...devices["Pixel 5"],
         permissions: ["camera"],
@@ -36,6 +38,28 @@ export default defineConfig({
         viewport: {
           width: 375,
           height: 812,
+        },
+      },
+    },
+    {
+      name: "phone-visual",
+      testMatch: /.*visual\.spec\.ts/,
+      use: {
+        ...devices["Pixel 5"],
+        viewport: {
+          width: 390,
+          height: 812,
+        },
+      },
+    },
+    {
+      name: "ipad-visual",
+      testMatch: /.*visual\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: {
+          width: 1024,
+          height: 768,
         },
       },
     },

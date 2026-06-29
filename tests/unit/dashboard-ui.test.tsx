@@ -56,12 +56,20 @@ describe("dashboard UI localization", () => {
 
     const html = renderToStaticMarkup(await AppDashboardPage());
 
-    expect(html).toContain("border-orange-200 bg-orange-50/80");
-    expect(html).toContain("border-amber-200 bg-amber-50/80");
-    expect(html).toContain("border-red-200 bg-red-50/80");
-    expect(html).toContain("border-sky-200 bg-sky-50/80");
-    expect(html).toContain("bg-orange-500 text-white");
-    expect(html).toContain("bg-sky-600 text-white");
+    expect(html).toContain("paw-dashboard-hero");
+    expect(html).toContain("#FFB983");
+    expect(html).toContain("#FF8E54");
+    expect(html).toContain("paw-dashboard-metric");
+    expect(html).toContain("paw-dashboard-action");
+    expect(html).toContain("inventory_2");
+    expect(html).toContain("shopping_cart");
+    expect(html).toContain("schedule");
+    expect(html).toContain("error");
+    expect(html).toContain("add_circle");
+    expect(html).toContain("restaurant");
+    expect(html).toContain("medical_services");
+    expect(html).not.toContain("border-orange-200 bg-orange-50/80");
+    expect(html).not.toContain("border-sky-200 bg-sky-50/80");
   });
 });
 

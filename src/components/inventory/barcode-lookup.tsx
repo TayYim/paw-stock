@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Camera, Keyboard, ScanBarcode, X } from "lucide-react";
+import { Camera, Keyboard, ScanBarcode } from "lucide-react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
 
+import { ScanOverlay } from "@/components/ui/scan-overlay";
 import { searchBarcodeForOperation } from "@/server/actions/inventory";
 
 type ScannerControls = {
@@ -133,24 +134,9 @@ export function BarcodeLookup({
           <Camera className="size-4" />
           扫描条码
         </button>
-        {scannerOpen ? (
-          <button
-            type="button"
-            onClick={stopScanner}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 text-sm font-semibold text-red-700"
-          >
-            <X className="size-4" />
-            关闭
-          </button>
-        ) : null}
       </div>
 
-      <video
-        ref={videoRef}
-        className={scannerOpen ? "mt-4 aspect-video w-full rounded-2xl bg-slate-950 object-cover" : "hidden"}
-        muted
-        playsInline
-      />
+      <ScanOverlay open={scannerOpen} videoRef={videoRef} onClose={stopScanner} />
 
       {message ? (
         <div className="mt-3 rounded-2xl border border-red-100 bg-red-50 p-3 text-sm leading-6 text-red-700">
