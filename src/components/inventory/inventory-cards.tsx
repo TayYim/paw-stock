@@ -96,27 +96,27 @@ export function InventoryFilters({
       action="/app/inventory"
       className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
     >
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
-        <label className="grid gap-1.5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid min-w-0 gap-1.5 sm:col-span-2">
           <span className="text-xs font-semibold text-slate-500">搜索</span>
-          <span className="relative">
+          <span className="relative min-w-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               name="q"
               defaultValue={filters.q}
               placeholder="名称、品牌、规格、分类、条码"
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm font-medium text-slate-950 outline-none focus:border-slate-400 focus:bg-white"
+              className="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm font-medium text-slate-950 outline-none focus:border-slate-400 focus:bg-white"
             />
           </span>
         </label>
 
-        <label className="grid gap-1.5">
+        <label className="grid min-w-0 gap-1.5">
           <span className="text-xs font-semibold text-slate-500">分类</span>
           <select
             name="category"
             defaultValue={filters.category}
-            className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-950 outline-none focus:border-slate-400 focus:bg-white"
+            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-950 outline-none focus:border-slate-400 focus:bg-white"
           >
             <option value="">全部分类</option>
             {categories.map((category) => (
@@ -129,12 +129,12 @@ export function InventoryFilters({
           </select>
         </label>
 
-        <label className="grid gap-1.5">
+        <label className="grid min-w-0 gap-1.5">
           <span className="text-xs font-semibold text-slate-500">状态</span>
           <select
             name="status"
             defaultValue={filters.status}
-            className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-950 outline-none focus:border-slate-400 focus:bg-white"
+            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-950 outline-none focus:border-slate-400 focus:bg-white"
           >
             {statusOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -144,10 +144,10 @@ export function InventoryFilters({
           </select>
         </label>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:self-end">
+        <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:flex sm:justify-end sm:self-end">
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white sm:min-w-32"
           >
             <SlidersHorizontal className="size-4" />
             筛选
@@ -304,7 +304,7 @@ export function LotCard({
       {permissions.canAdjust || canDiscardLot ? (
         <div className={compactActions ? "mt-4 space-y-3" : "mt-4 grid gap-3"}>
           {permissions.canAdjust ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
               {canOpenLot ? (
                 <form action={openLotAction}>
                   <input type="hidden" name="itemId" value={lot.itemId} />
@@ -315,7 +315,7 @@ export function LotCard({
                   </button>
                 </form>
               ) : null}
-              <form action={adjustLotAction} className="grid grid-cols-[1fr_auto] gap-2">
+              <form action={adjustLotAction} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
                 <input type="hidden" name="itemId" value={lot.itemId} />
                 <input type="hidden" name="lotId" value={lot.id} />
                 <input
@@ -323,17 +323,17 @@ export function LotCard({
                   defaultValue={lot.currentQuantity}
                   inputMode="decimal"
                   aria-label="调整后数量"
-                  className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-slate-400"
+                  className="min-h-10 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-slate-400"
                 />
                 <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-slate-950 px-3 text-sm font-semibold text-white">
-                  <RotateCcw className="size-4" />
+                  <RotateCcw className="size-4 shrink-0" />
                   调整
                 </button>
                 <input
                   name="reason"
                   required
                   placeholder="调整原因"
-                  className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-slate-400 sm:col-span-2"
+                  className="min-h-10 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-slate-400 sm:col-span-2"
                 />
               </form>
             </div>
@@ -347,16 +347,16 @@ export function LotCard({
             </Link>
           ) : null}
           {canDiscardLot ? (
-            <form action={discardLotAction} className="grid grid-cols-[1fr_auto] gap-2">
+            <form action={discardLotAction} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
               <input type="hidden" name="itemId" value={lot.itemId} />
               <input type="hidden" name="lotId" value={lot.id} />
               <input
                 name="reason"
                 placeholder="丢弃原因"
-                className="min-h-10 rounded-xl border border-red-100 bg-red-50 px-3 text-sm outline-none focus:border-red-300"
+                className="min-h-10 min-w-0 rounded-xl border border-red-100 bg-red-50 px-3 text-sm outline-none focus:border-red-300"
               />
               <button className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-semibold text-white">
-                <Archive className="size-4" />
+                <Archive className="size-4 shrink-0" />
                 丢弃
               </button>
             </form>

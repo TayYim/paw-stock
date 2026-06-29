@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 
 const photoFixturePath = resolve(process.cwd(), "public/icons/icon-192.png");
@@ -243,6 +243,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await expect(page.getByText(barcode)).toBeVisible();
 
     await page.goto("/app/inventory");
+    await expectInventoryFilterLayout(page);
     await page.getByLabel("手动输入条码").fill(barcode);
     await page.getByRole("button", { name: "查找" }).click();
     await page.waitForURL(`**/app/items/${itemId}`, { timeout: 10_000 });
@@ -417,6 +418,69 @@ async function expectNoHorizontalScroll(page: Page) {
     return document.documentElement.scrollWidth <= width && document.body.scrollWidth <= width;
   });
   expect(hasNoHorizontalScroll).toBe(true);
+}
+
+async function expectInventoryFilterLayout(page: Page) {
+  await page.setViewportSize({ width: 700, height: 430 });
+  const filters = page.locator('form[action="/app/inventory"]');
+  await filters.scrollIntoViewIfNeeded();
+  await expectControlsInsideContainer(filters, [
+    { locator: filters.locator('input[name="q"]'), minWidth: 150 },
+    { locator: filters.locator('select[name="category"]'), minWidth: 150 },
+    { locator: filters.locator('select[name="status"]'), minWidth: 150 },
+    { locator: filters.getByRole("button", { name: "筛选" }), minWidth: 96 },
+  ]);
+  await expectNoOverlappingBoxes([
+    ["搜索", filters.locator('input[name="q"]')],
+    ["分类", filters.locator('select[name="category"]')],
+    ["状态", filters.locator('select[name="status"]')],
+    ["筛选", filters.getByRole("button", { name: "筛选" })],
+  ]);
+  await expectNoHorizontalScroll(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+}
+
+async function expectControlsInsideContainer(
+  container: Locator,
+  controls: Array<{ locator: Locator; minWidth: number }>,
+) {
+  const containerBox = await container.boundingBox();
+  expect(containerBox).toBeTruthy();
+  if (!containerBox) return;
+
+  for (const control of controls) {
+    const box = await control.locator.boundingBox();
+    expect(box).toBeTruthy();
+    if (!box) continue;
+
+    expect(box.width).toBeGreaterThanOrEqual(control.minWidth);
+    expect(box.x).toBeGreaterThanOrEqual(containerBox.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(containerBox.x + containerBox.width);
+  }
+}
+
+async function expectNoOverlappingBoxes(controls: Array<[name: string, locator: Locator]>) {
+  const boxes = [];
+  for (const [name, locator] of controls) {
+    const box = await locator.boundingBox();
+    expect(box, `${name} should have a layout box`).toBeTruthy();
+    if (box) boxes.push({ name, box });
+  }
+
+  for (let index = 0; index < boxes.length; index += 1) {
+    for (let nextIndex = index + 1; nextIndex < boxes.length; nextIndex += 1) {
+      const current = boxes[index];
+      const next = boxes[nextIndex];
+      const horizontallyOverlaps =
+        current.box.x < next.box.x + next.box.width && next.box.x < current.box.x + current.box.width;
+      const verticallyOverlaps =
+        current.box.y < next.box.y + next.box.height && next.box.y < current.box.y + current.box.height;
+
+      expect(horizontallyOverlaps && verticallyOverlaps, `${current.name} should not overlap ${next.name}`).toBe(
+        false,
+      );
+    }
+  }
 }
 
 async function waitForServiceWorkerControl(page: Page) {
