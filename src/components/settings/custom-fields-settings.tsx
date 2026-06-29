@@ -107,7 +107,7 @@ function CustomFieldForm({ field, compact = false }: { field?: CustomFieldRecord
         <Field label="选项" hint="单选或多选字段每行一个选项。">
           <textarea className={textareaClass} name="options" defaultValue={optionsText(field?.options)} />
         </Field>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="评分最小值">
             <input
               className={inputClass}
@@ -137,7 +137,7 @@ function CustomFieldForm({ field, compact = false }: { field?: CustomFieldRecord
             />
           </Field>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="排序">
             <input
               className={inputClass}

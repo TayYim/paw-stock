@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { InboundQuickCreateItem } from "@/components/inventory/inbound-quick-create";
+import { InventoryFilters } from "@/components/inventory/inventory-cards";
 import { ConsumeForm } from "@/components/inventory/inventory-forms";
 
 const permissions = {
@@ -60,6 +61,20 @@ describe("inventory form UI affordances", () => {
     expect(html).toContain("快速新建物品");
     expect(html).toContain("NEW-CODE-001");
     expect(html).toContain("创建物品");
+  });
+
+  it("keeps inventory filters in a compact shell layout instead of fixed four-column controls", () => {
+    const html = renderToStaticMarkup(
+      <InventoryFilters
+        filters={{ q: "", category: "", status: "all" }}
+        categories={[{ id: "category-a", name: "主食罐", icon: null, active: true }]}
+        resultCount={14}
+      />,
+    );
+
+    expect(html).toContain("sm:grid-cols-2");
+    expect(html).toContain("sm:col-span-2");
+    expect(html).not.toContain("12rem");
   });
 });
 

@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { db } from "@/db/client";
+import { householdMembers, invitations } from "@/db/schema";
+
 test.use({
   hasTouch: false,
   isMobile: false,
@@ -47,14 +50,42 @@ test.describe("Paw Stock cats responsive layout", () => {
 });
 
 async function registerOwner(page: Page, email: string) {
+  const ownerInvitationCode = await createOwnerInvitationIfHouseholdExists();
+
   await page.goto("/login");
   await page.getByRole("button", { name: "注册" }).click();
   await page.getByLabel("昵称").fill("E2E Owner");
   await page.getByLabel("邮箱").fill(email);
   await page.getByLabel("密码").fill("PawStockE2E!123");
+  if (ownerInvitationCode) {
+    await page.getByLabel(/邀请码/).fill(ownerInvitationCode);
+  }
   await page.getByRole("button", { name: "创建账户" }).click();
   await page.waitForURL("**/app", { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
+}
+
+async function createOwnerInvitationIfHouseholdExists() {
+  const [existingMember] = await db
+    .select({
+      householdId: householdMembers.householdId,
+      userId: householdMembers.userId,
+    })
+    .from(householdMembers)
+    .limit(1);
+
+  if (!existingMember) return undefined;
+
+  const code = `CATOWNER${Date.now().toString(36).toUpperCase()}`.slice(0, 12);
+  await db.insert(invitations).values({
+    householdId: existingMember.householdId,
+    code,
+    role: "owner",
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    createdByUserId: existingMember.userId,
+  });
+
+  return code;
 }
 
 async function expectNoHorizontalScroll(page: Page) {

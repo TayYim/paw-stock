@@ -111,7 +111,7 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <label className="grid gap-2 text-sm font-semibold text-slate-800">
+    <label className="grid min-w-0 gap-2 text-sm font-semibold text-slate-800">
       <span>{label}</span>
       {children}
       {hint ? <span className="text-xs font-normal leading-5 text-slate-500">{hint}</span> : null}
@@ -120,7 +120,7 @@ export function Field({
 }
 
 export const inputClass =
-  "min-h-12 w-full rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-950 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200";
+  "min-h-12 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-950 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200";
 
 export const textareaClass = `${inputClass} min-h-28 py-3`;
 
