@@ -1,17 +1,32 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { cn } from "@/components/ui/utils";
+
 type ShellProps = {
   title: string;
   eyebrow?: string;
   description?: string;
   actions?: ReactNode;
   children: ReactNode;
+  width?: "default" | "wide";
 };
 
-export function AppPageShell({ title, eyebrow, description, actions, children }: ShellProps) {
+export function AppPageShell({
+  title,
+  eyebrow,
+  description,
+  actions,
+  children,
+  width = "default",
+}: ShellProps) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-5 px-4 py-5 pb-24">
+    <main
+      className={cn(
+        "mx-auto flex min-h-dvh w-full flex-col gap-5 px-4 py-5 pb-24",
+        width === "wide" ? "max-w-6xl" : "max-w-3xl",
+      )}
+    >
       <header className="flex flex-col gap-3">
         {eyebrow ? <p className="text-xs font-semibold text-slate-500">{eyebrow}</p> : null}
         <div className="flex items-start justify-between gap-3">

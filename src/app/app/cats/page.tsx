@@ -25,6 +25,7 @@ export default async function CatsPage({ searchParams }: PageProps) {
       title="猫咪"
       eyebrow="Paw Stock"
       description="管理多只猫的档案、状态、偏好和健康记录。"
+      width="wide"
       actions={
         canCreate ? (
           <PrimaryLink href="/app/cats/new">
