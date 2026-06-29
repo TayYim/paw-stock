@@ -8,10 +8,7 @@ import * as dbSchema from "@/db/schema";
 import { user as users } from "@/db/schema";
 import { env } from "@/lib/env";
 import { acceptInvitationForUser, assertInvitationCanBeUsed } from "@/lib/invitations";
-import {
-  assertHouseholdCreationSignupAllowed,
-  createInitialHouseholdForUser,
-} from "@/lib/signup-policy";
+import { createHouseholdForDirectSignup } from "@/lib/signup-policy";
 
 export const auth = betterAuth({
   appName: "Paw Stock",
@@ -31,10 +28,7 @@ export const auth = betterAuth({
       const invitationCode = getInvitationCode(ctx.body);
       if (invitationCode) {
         await assertInvitationCanBeUsed(invitationCode);
-        return;
       }
-
-      await assertHouseholdCreationSignupAllowed();
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-up/email") return;
@@ -51,7 +45,7 @@ export const auth = betterAuth({
           return;
         }
 
-        await createInitialHouseholdForUser(signedUpUser.id);
+        await createHouseholdForDirectSignup(signedUpUser.id);
       } catch (error) {
         await deleteSignedUpUser(signedUpUser.id);
         throw error;

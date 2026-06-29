@@ -166,7 +166,7 @@ export function LoginClient() {
           </FormField>
 
           {mode === "register" ? (
-            <FormField label="邀请码" hint="首个用户可不填；已有家庭空间时请使用屋主或管理员提供的邀请码。">
+            <FormField label="邀请码" hint="可选；填写邀请码会加入已有家庭，不填写会创建新的家庭空间。">
               <TextInput
                 {...form.register("invitationCode")}
                 type="text"
