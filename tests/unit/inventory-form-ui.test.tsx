@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { InboundQuickCreateItem } from "@/components/inventory/inbound-quick-create";
 import { InventoryFilters } from "@/components/inventory/inventory-cards";
-import { ConsumeForm } from "@/components/inventory/inventory-forms";
+import { ConsumeForm, InboundForm } from "@/components/inventory/inventory-forms";
 
 const permissions = {
   canInbound: true,
@@ -58,9 +58,86 @@ describe("inventory form UI affordances", () => {
       />,
     );
 
-    expect(html).toContain("快速新建物品");
+    expect(html).toContain("找不到要入库的物品？");
+    expect(html).toContain("新建物品并继续入库");
+    expect(html).toContain("/app/inbound?mode=new");
+    expect(html).not.toContain("aria-expanded");
+    expect(html).not.toContain("<form");
+    expect(html).not.toContain('name="redirectTo"');
+  });
+
+  it("renders a focused inbound new item mode that returns to inbound after creation", () => {
+    const html = renderToStaticMarkup(
+      <InboundQuickCreateItem
+        categories={[{ id: "00000000-0000-4000-8000-000000000101", name: "主食罐", icon: "🥫" }]}
+        locations={[{ id: "00000000-0000-4000-8000-000000000201", name: "玄关柜", description: null }]}
+        customFields={[]}
+        permissions={permissions}
+        defaultBarcode="NEW-CODE-001"
+        mode="new"
+      />,
+    );
+
+    expect(html).toContain("新建物品，再继续入库");
     expect(html).toContain("NEW-CODE-001");
     expect(html).toContain("创建物品");
+    expect(html).toContain('name="redirectTo"');
+    expect(html).toContain('value="inbound"');
+    expect(html).toContain("返回已有物品入库");
+  });
+
+  it("filters inbound item choices with a visible item search field", () => {
+    const html = renderToStaticMarkup(
+      <InboundForm
+        items={[
+          inventoryItem({
+            id: "00000000-0000-4000-8000-000000000001",
+            name: "鸡肉主食罐",
+            brand: "喵牌",
+            barcodeCodes: ["CHICKEN-001"],
+          }),
+          inventoryItem({
+            id: "00000000-0000-4000-8000-000000000002",
+            name: "豆腐猫砂",
+            brand: "砂牌",
+            firstBarcode: "LITTER-001",
+            barcodeCodes: ["LITTER-001"],
+          }),
+        ]}
+        locations={[]}
+        selectedItemId="00000000-0000-4000-8000-000000000001"
+        shoppingListItemId="00000000-0000-4000-8000-000000000901"
+        today="2026-06-29"
+        customFields={[]}
+        permissions={permissions}
+        itemQuery="chicken"
+      />,
+    );
+
+    expect(html).toContain("搜索入库物品");
+    expect(html).toContain('name="itemQuery"');
+    expect(html).toContain('name="shoppingListItemId"');
+    expect(html).toContain("鸡肉主食罐");
+    expect(html).not.toContain("豆腐猫砂");
+  });
+
+  it("does not silently fallback when an inbound link points to a missing item", () => {
+    const html = renderToStaticMarkup(
+      <InboundForm
+        items={[inventoryItem({ name: "鸡肉主食罐" })]}
+        locations={[]}
+        selectedItemId="00000000-0000-4000-8000-000000009999"
+        shoppingListItemId="00000000-0000-4000-8000-000000000901"
+        today="2026-06-29"
+        customFields={[]}
+        permissions={permissions}
+      />,
+    );
+
+    expect(html).toContain("没有找到链接中的物品");
+    expect(html).toContain("搜索入库物品");
+    expect(html).not.toContain("确认入库");
+    expect(html).not.toContain('name="shoppingListItemId"');
   });
 
   it("keeps inventory filters in a compact shell layout instead of fixed four-column controls", () => {

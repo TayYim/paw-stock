@@ -42,6 +42,7 @@ export async function createItemAction(formData: FormData) {
       notes: z.string().trim().optional(),
       barcode: z.string().trim().optional(),
       customFields: z.string().trim().optional(),
+      redirectTo: z.enum(["item", "inbound"]).optional(),
     }),
     formData,
   );
@@ -122,7 +123,16 @@ export async function createItemAction(formData: FormData) {
   }
 
   revalidatePath("/app/inventory");
-  redirect(messageUrl(`/app/items/${createdItem.id}`, "success", "物品已创建"));
+  revalidatePath("/app/inbound");
+  const destination =
+    values.redirectTo === "inbound"
+      ? messageUrl(
+          `/app/inbound?itemId=${createdItem.id}`,
+          "success",
+          "物品已创建，请继续填写入库批次",
+        )
+      : messageUrl(`/app/items/${createdItem.id}`, "success", "物品已创建");
+  redirect(destination);
 }
 
 export async function updateItemAction(formData: FormData) {
