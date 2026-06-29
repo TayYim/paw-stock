@@ -97,7 +97,7 @@ describe("settings authorization UI", () => {
     expect(html).toContain("账户");
     expect(html).toContain("Tay");
     expect(html).toContain("tay@example.test");
-    expect(html).toContain("已有家庭空间时，新成员需要邀请码注册加入。");
+    expect(html).toContain("直接注册会创建新的家庭空间；邀请码只用于加入已有家庭。");
     expect(html).toContain("退出登录");
   });
 

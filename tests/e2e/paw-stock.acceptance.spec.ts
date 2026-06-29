@@ -76,7 +76,38 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     }
   });
 
-  test("registers the first user and opens the household dashboard", async ({ page }) => {
+  test("allows later users to register without an invitation and start their own household", async ({ page }) => {
+    const firstEmail = `open-owner-${Date.now()}@example.test`;
+    const secondEmail = `open-direct-${Date.now()}@example.test`;
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: "注册" }).click();
+    await page.getByLabel("昵称").fill("Open Owner");
+    await page.getByLabel("邮箱").fill(firstEmail);
+    await page.getByLabel("密码").fill("PawStockE2E!123");
+    await page.getByRole("button", { name: "创建账户" }).click();
+    await page.waitForURL("**/app", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
+
+    await page.goto("/app/settings");
+    await page.getByRole("button", { name: "退出登录" }).click();
+    await page.waitForURL("**/login", { timeout: 10_000 });
+
+    await page.getByRole("button", { name: "注册" }).click();
+    await page.getByLabel("昵称").fill("Open Direct");
+    await page.getByLabel("邮箱").fill(secondEmail);
+    await page.getByLabel("密码").fill("PawStockE2E!123");
+    await expect(page.getByLabel(/邀请码/)).toHaveValue("");
+    await page.getByRole("button", { name: "创建账户" }).click();
+    await page.waitForURL("**/app", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
+
+    await page.goto("/app/settings");
+    await expect(page.getByText(secondEmail)).toBeVisible();
+    await expect(page.getByText("直接注册会创建新的家庭空间；邀请码只用于加入已有家庭。")).toBeVisible();
+  });
+
+  test("registers an owner and opens the household dashboard", async ({ page }) => {
     const ownerEmail = `owner-${Date.now()}@example.test`;
     const viewerEmail = `viewer-${Date.now()}@example.test`;
     const barcode = `E2E-${Date.now()}`;
@@ -113,7 +144,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { name: "账户" })).toBeVisible();
     await expect(page.getByText(ownerEmail)).toBeVisible();
-    await expect(page.getByText("已有家庭空间时，新成员需要邀请码注册加入。")).toBeVisible();
+    await expect(page.getByText("直接注册会创建新的家庭空间；邀请码只用于加入已有家庭。")).toBeVisible();
     await page.getByRole("button", { name: "退出登录" }).click();
     await page.waitForURL("**/login", { timeout: 10_000 });
     await page.goto("/app");
