@@ -1,6 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 
+import { db } from "@/db/client";
+import { householdMembers, invitations } from "@/db/schema";
+
 const photoFixturePath = resolve(process.cwd(), "public/icons/icon-192.png");
 
 test.describe("Paw Stock mobile acceptance smoke", () => {
@@ -73,11 +76,43 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     }
   });
 
-  test("registers the first user and opens the household dashboard", async ({ page }) => {
+  test("allows later users to register without an invitation and start their own household", async ({ page }) => {
+    const firstEmail = `open-owner-${Date.now()}@example.test`;
+    const secondEmail = `open-direct-${Date.now()}@example.test`;
+
+    await page.goto("/login");
+    await page.getByRole("button", { name: "注册" }).click();
+    await page.getByLabel("昵称").fill("Open Owner");
+    await page.getByLabel("邮箱").fill(firstEmail);
+    await page.getByLabel("密码").fill("PawStockE2E!123");
+    await page.getByRole("button", { name: "创建账户" }).click();
+    await page.waitForURL("**/app", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
+
+    await page.goto("/app/settings");
+    await page.getByRole("button", { name: "退出登录" }).click();
+    await page.waitForURL("**/login", { timeout: 10_000 });
+
+    await page.getByRole("button", { name: "注册" }).click();
+    await page.getByLabel("昵称").fill("Open Direct");
+    await page.getByLabel("邮箱").fill(secondEmail);
+    await page.getByLabel("密码").fill("PawStockE2E!123");
+    await expect(page.getByLabel(/邀请码/)).toHaveValue("");
+    await page.getByRole("button", { name: "创建账户" }).click();
+    await page.waitForURL("**/app", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
+
+    await page.goto("/app/settings");
+    await expect(page.getByText(secondEmail)).toBeVisible();
+    await expect(page.getByText("直接注册会创建新的家庭空间；邀请码只用于加入已有家庭。")).toBeVisible();
+  });
+
+  test("registers an owner and opens the household dashboard", async ({ page }) => {
     const ownerEmail = `owner-${Date.now()}@example.test`;
     const viewerEmail = `viewer-${Date.now()}@example.test`;
     const barcode = `E2E-${Date.now()}`;
     const scannedBarcode = "E2E-SCAN-001";
+    const ownerInvitationCode = await createOwnerInvitationIfHouseholdExists();
 
     await page.goto("/login");
     await expectNoHorizontalScroll(page);
@@ -86,11 +121,14 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.getByLabel("昵称").fill("E2E Owner");
     await page.getByLabel("邮箱").fill(ownerEmail);
     await page.getByLabel("密码").fill("PawStockE2E!123");
+    if (ownerInvitationCode) {
+      await page.getByLabel(/邀请码/).fill(ownerInvitationCode);
+    }
     await page.getByRole("button", { name: "创建账户" }).click();
 
     await page.waitForURL("**/app", { timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "今天要处理什么？" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /^(E2E Owner 的家庭|Paw Stock 家庭)$/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /家庭$/ })).toBeVisible();
     const skipLink = page.getByRole("link", { name: "跳到主要内容" });
     await expect(skipLink).toHaveAttribute("href", "#main-content");
     await skipLink.focus();
@@ -106,7 +144,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { name: "账户" })).toBeVisible();
     await expect(page.getByText(ownerEmail)).toBeVisible();
-    await expect(page.getByText("已有家庭空间时，新成员需要邀请码注册加入。")).toBeVisible();
+    await expect(page.getByText("直接注册会创建新的家庭空间；邀请码只用于加入已有家庭。")).toBeVisible();
     await page.getByRole("button", { name: "退出登录" }).click();
     await page.waitForURL("**/login", { timeout: 10_000 });
     await page.goto("/app");
@@ -213,7 +251,7 @@ test.describe("Paw Stock mobile acceptance smoke", () => {
     await expect(page.getByText("已下单", { exact: true }).first()).toBeVisible();
     await page.getByRole("link", { name: "收到后入库" }).click();
     await page.waitForURL("**/app/inbound?itemId=**&shoppingListItemId=**", { timeout: 10_000 });
-    await expect(page.getByLabel("物品")).toContainText("E2E 低库存冻干");
+    await expect(page.locator('select[name="itemId"]')).toContainText("E2E 低库存冻干");
     await page.getByLabel("数量").fill("3");
     await page.getByLabel("单位").fill("袋");
     await page.getByLabel("E2E 批次来源").selectOption("网购");
@@ -422,7 +460,8 @@ async function expectNoHorizontalScroll(page: Page) {
 
 async function expectInventoryFilterLayout(page: Page) {
   await page.setViewportSize({ width: 700, height: 430 });
-  const filters = page.locator('form[action="/app/inventory"]');
+  const filters = page.locator('form[action="/app/inventory"]:visible');
+  await expect(filters).toHaveCount(1);
   await filters.scrollIntoViewIfNeeded();
   await expectControlsInsideContainer(filters, [
     { locator: filters.locator('input[name="q"]'), minWidth: 150 },
@@ -481,6 +520,29 @@ async function expectNoOverlappingBoxes(controls: Array<[name: string, locator: 
       );
     }
   }
+}
+
+async function createOwnerInvitationIfHouseholdExists() {
+  const [existingMember] = await db
+    .select({
+      householdId: householdMembers.householdId,
+      userId: householdMembers.userId,
+    })
+    .from(householdMembers)
+    .limit(1);
+
+  if (!existingMember) return undefined;
+
+  const code = `E2EOWNER${Date.now().toString(36).toUpperCase()}`.slice(0, 12);
+  await db.insert(invitations).values({
+    householdId: existingMember.householdId,
+    code,
+    role: "owner",
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    createdByUserId: existingMember.userId,
+  });
+
+  return code;
 }
 
 async function waitForServiceWorkerControl(page: Page) {

@@ -44,3 +44,17 @@ Assume the client and end users live in Shanghai.
 - User-facing date and time behavior should use the `Asia/Shanghai` timezone.
 - Do not infer user-facing locale or timezone from the local development server, host machine, container, CI runner, or database server timezone.
 - When tests involve dates, times, schedules, reminders, or reports, include coverage that verifies `Asia/Shanghai` behavior.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked as GitHub issues in TayYim/paw-stock via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-label vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.

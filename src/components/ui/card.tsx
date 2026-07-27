@@ -12,7 +12,7 @@ export function Card({
   return (
     <section
       className={cn(
-        "w-full min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm",
+        "paw-card w-full min-w-0 p-4",
         className,
       )}
     >
@@ -37,9 +37,9 @@ export function ItemCard({
   const body = (
     <div className="flex min-w-0 items-start justify-between gap-3">
       <div className="min-w-0">
-        {eyebrow ? <p className="truncate text-xs font-medium text-zinc-500">{eyebrow}</p> : null}
-        <h3 className="mt-1 truncate text-base font-semibold text-zinc-950">{title}</h3>
-        {meta ? <p className="mt-1 line-clamp-2 text-sm leading-5 text-zinc-600">{meta}</p> : null}
+        {eyebrow ? <p className="truncate text-xs font-medium text-[var(--paw-faint)]">{eyebrow}</p> : null}
+        <h3 className="mt-1 truncate text-base font-semibold text-[var(--paw-ink)]">{title}</h3>
+        {meta ? <p className="mt-1 line-clamp-2 text-sm leading-5 text-[var(--paw-muted)]">{meta}</p> : null}
       </div>
       {badges ? <div className="flex shrink-0 flex-col items-end gap-1">{badges}</div> : null}
     </div>
@@ -49,7 +49,7 @@ export function ItemCard({
     return (
       <Link
         href={href}
-        className="block rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50"
+        className="paw-card block p-4 transition hover:border-[var(--paw-peach)] hover:bg-[var(--paw-canvas)]"
       >
         {body}
       </Link>
@@ -73,15 +73,15 @@ export function CatCard({
   const initials = name.slice(0, 1) || "猫";
   const body = (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-lg font-bold text-white">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] bg-[var(--paw-tint)] text-lg font-bold text-[var(--paw-primary-deep)]">
         {initials}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <h3 className="truncate text-base font-semibold text-zinc-950">{name}</h3>
+          <h3 className="truncate text-base font-semibold text-[var(--paw-ink)]">{name}</h3>
           {status}
         </div>
-        {meta ? <p className="mt-1 truncate text-sm text-zinc-600">{meta}</p> : null}
+        {meta ? <p className="mt-1 truncate text-sm text-[var(--paw-muted)]">{meta}</p> : null}
       </div>
     </div>
   );
@@ -90,7 +90,7 @@ export function CatCard({
     return (
       <Link
         href={href}
-        className="block rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50"
+        className="paw-card block p-4 transition hover:border-[var(--paw-peach)] hover:bg-[var(--paw-canvas)]"
       >
         {body}
       </Link>

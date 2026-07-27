@@ -1,12 +1,11 @@
 import "dotenv/config";
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { Client } from "pg";
+
+import { loadSqlMigrationStatements } from "@/db/migration-utils";
 
 const defaultDatabaseUrl =
   process.env.PAW_STOCK_E2E_DATABASE_URL ?? deriveE2eDatabaseUrl(process.env.DATABASE_URL);
-const migrationPath = path.join(process.cwd(), "src/db/migrations/0000_youthful_storm.sql");
 
 async function main() {
   const databaseUrl = new URL(defaultDatabaseUrl);
@@ -34,8 +33,7 @@ async function main() {
   const client = new Client({ connectionString: databaseUrl.toString() });
   await client.connect();
   try {
-    const migrationSql = await readFile(migrationPath, "utf8");
-    for (const statement of migrationStatements(migrationSql)) {
+    for (const statement of await loadSqlMigrationStatements()) {
       await client.query(statement);
     }
   } finally {
@@ -50,13 +48,6 @@ function deriveE2eDatabaseUrl(rawDatabaseUrl: string | undefined) {
   const sourceName = url.pathname.slice(1) || "pawstock";
   url.pathname = `/${sourceName}_e2e`;
   return url.toString();
-}
-
-function migrationStatements(sql: string) {
-  return sql
-    .split("--> statement-breakpoint")
-    .map((statement) => statement.trim())
-    .filter(Boolean);
 }
 
 function quoteIdentifier(value: string) {

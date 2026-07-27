@@ -15,8 +15,8 @@ describe("interactive contrast states", () => {
     const html = renderToStaticMarkup(<BottomNav />);
 
     expect(html).toContain('aria-current="page"');
-    expect(html).toContain("bg-sky-50");
-    expect(html).toContain("text-sky-700");
+    expect(html).toContain("paw-nav-active");
+    expect(html).toContain("text-[var(--paw-primary-deep)]");
     expect(html).not.toContain("bg-zinc-950 text-white");
   });
 
@@ -26,7 +26,7 @@ describe("interactive contrast states", () => {
     expect(css).toContain("-webkit-tap-highlight-color: transparent");
     expect(css).toContain("cursor: pointer");
     expect(css).toContain("focus-visible");
-    expect(css).toContain("outline: 2px solid #2563eb");
+    expect(css).toContain("outline: 2px solid #EC6F2C");
     expect(css).not.toContain("color: inherit");
   });
 
@@ -48,6 +48,7 @@ describe("interactive contrast states", () => {
           role: "owner",
           availableHouseholds: [],
         }}
+        shellData={{ unreadNotifications: 0, shoppingNeeded: 0 }}
       >
         <p>主要内容</p>
       </AppShell>,

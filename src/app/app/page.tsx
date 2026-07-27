@@ -1,22 +1,10 @@
-import {
-  AlertTriangle,
-  Bell,
-  Cat,
-  ClipboardList,
-  PackagePlus,
-  PackageSearch,
-  ShieldAlert,
-  Settings,
-  ShoppingCart,
-  Utensils,
-} from "lucide-react";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge, HealthSeverityBadge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CatCard, ItemCard } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { MaterialSymbol, PAW_MATERIAL_SYMBOLS, type PawMaterialSymbolName } from "@/components/ui/material-symbol";
 import { severityLabels } from "@/components/cats/labels";
 import { formatQuantity, movementLabel } from "@/components/inventory/status-badges";
 import { getDashboardData } from "@/server/queries/dashboard";
@@ -25,57 +13,41 @@ const quickActions = [
   {
     href: "/app/inbound",
     label: "入库",
-    icon: PackagePlus,
-    iconClass: "bg-orange-500 text-white",
-    cardClass: "hover:border-orange-200 hover:bg-orange-50/70",
+    icon: PAW_MATERIAL_SYMBOLS.navInbound,
   },
   {
     href: "/app/consume",
     label: "消耗",
-    icon: Utensils,
-    iconClass: "bg-sky-600 text-white",
-    cardClass: "hover:border-sky-200 hover:bg-sky-50/70",
+    icon: PAW_MATERIAL_SYMBOLS.consume,
   },
   {
     href: "/app/health/new",
     label: "健康",
-    icon: ClipboardList,
-    iconClass: "bg-emerald-600 text-white",
-    cardClass: "hover:border-emerald-200 hover:bg-emerald-50/70",
+    icon: PAW_MATERIAL_SYMBOLS.medical,
   },
   {
     href: "/app/shopping",
     label: "补货",
-    icon: ShoppingCart,
-    iconClass: "bg-amber-500 text-white",
-    cardClass: "hover:border-amber-200 hover:bg-amber-50/70",
+    icon: PAW_MATERIAL_SYMBOLS.shopping,
   },
 ];
 
 const metricCardTones = {
   orange: {
-    card: "border-orange-200 bg-orange-50/80 hover:border-orange-300 hover:bg-orange-50",
-    label: "text-orange-800",
-    value: "text-orange-950",
-    meta: "text-orange-700",
+    card: "bg-[var(--paw-tint)] text-[var(--paw-primary-deep)]",
+    icon: "bg-white/80 text-[var(--paw-primary-deep)]",
   },
   amber: {
-    card: "border-amber-200 bg-amber-50/80 hover:border-amber-300 hover:bg-amber-50",
-    label: "text-amber-800",
-    value: "text-amber-950",
-    meta: "text-amber-700",
+    card: "bg-[#FFF0C9] text-[#A9790B]",
+    icon: "bg-white/80 text-[#A9790B]",
   },
   red: {
-    card: "border-red-200 bg-red-50/80 hover:border-red-300 hover:bg-red-50",
-    label: "text-red-800",
-    value: "text-red-950",
-    meta: "text-red-700",
+    card: "bg-[#FBDADA] text-[var(--paw-red)]",
+    icon: "bg-white/80 text-[var(--paw-red)]",
   },
   sky: {
-    card: "border-sky-200 bg-sky-50/80 hover:border-sky-300 hover:bg-sky-50",
-    label: "text-sky-800",
-    value: "text-sky-950",
-    meta: "text-sky-700",
+    card: "bg-[var(--paw-role-blue-bg)] text-[var(--paw-role-blue-text)]",
+    icon: "bg-white/80 text-[var(--paw-role-blue-text)]",
   },
 } as const;
 
@@ -87,22 +59,29 @@ export default async function AppDashboardPage() {
 
   return (
     <div className="grid min-w-0 gap-5">
-      <PageHeader
-        eyebrow="首页"
-        title="今天要处理什么？"
-        description={`${context.household.name} · ${context.user.name || context.user.email}`}
-        action={
-          <ButtonLink href="/app/settings" tone="secondary" size="sm">
-            <Settings className="h-4 w-4" aria-hidden="true" />
+      <section
+        className="paw-dashboard-hero paw-card grid gap-4 overflow-hidden p-5 text-[var(--paw-ink)]"
+        style={{ background: "linear-gradient(135deg, #FFB983 0%, #FF8E54 100%)" }}
+      >
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-white/80">首页</p>
+            <h2 className="paw-rounded mt-1 text-2xl font-black text-white">今天要处理什么？</h2>
+            <p className="mt-2 text-sm font-semibold leading-6 text-white/85">
+              {context.household.name} · {context.user.name || context.user.email}
+            </p>
+          </div>
+          <ButtonLink href="/app/settings" tone="secondary" size="sm" className="min-h-11 bg-white/90">
+            <MaterialSymbol icon={PAW_MATERIAL_SYMBOLS.settings} />
             设置
           </ButtonLink>
-        }
-      />
+        </div>
+      </section>
 
       <section className="grid grid-cols-2 gap-3">
         <MetricCard
           href="/app/inventory/low-stock"
-          icon={<PackageSearch className="h-4 w-4 text-orange-600" aria-hidden="true" />}
+          icon={PAW_MATERIAL_SYMBOLS.navInventory}
           label="低库存"
           value={data.lowStockCount}
           meta="需检查库存"
@@ -110,7 +89,7 @@ export default async function AppDashboardPage() {
         />
         <MetricCard
           href="/app/shopping"
-          icon={<ShoppingCart className="h-4 w-4 text-orange-600" aria-hidden="true" />}
+          icon={PAW_MATERIAL_SYMBOLS.shopping}
           label="待补货"
           value={data.shoppingNeeded}
           meta="补货清单"
@@ -118,7 +97,7 @@ export default async function AppDashboardPage() {
         />
         <MetricCard
           href="/app/inventory/expiring"
-          icon={<AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />}
+          icon={PAW_MATERIAL_SYMBOLS.expiring}
           label="临期"
           value={data.expiringCount}
           meta={`${context.household.expirationWarningDays} 天内`}
@@ -126,7 +105,7 @@ export default async function AppDashboardPage() {
         />
         <MetricCard
           href="/app/inventory/expiring"
-          icon={<ShieldAlert className="h-4 w-4 text-red-600" aria-hidden="true" />}
+          icon={PAW_MATERIAL_SYMBOLS.error}
           label="已过期"
           value={data.expiredCount}
           meta="优先处理"
@@ -134,7 +113,7 @@ export default async function AppDashboardPage() {
         />
         <MetricCard
           href="/app/notifications"
-          icon={<Bell className="h-4 w-4 text-sky-600" aria-hidden="true" />}
+          icon={PAW_MATERIAL_SYMBOLS.notifications}
           label="未读通知"
           value={data.unreadNotifications}
           meta="站内提醒"
@@ -144,29 +123,26 @@ export default async function AppDashboardPage() {
       </section>
 
       {canWrite ? (
-        <section className="grid grid-cols-4 gap-2">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
-            return (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={`flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-2 py-3 text-center text-xs font-semibold text-zinc-700 shadow-sm transition ${action.cardClass}`}
-              >
-                <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${action.iconClass}`}>
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="max-w-full truncate">{action.label}</span>
-              </Link>
-            );
-          })}
+        <section className="grid grid-cols-4 gap-2" data-paw-actions>
+          {quickActions.map((action) => (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="paw-dashboard-action paw-card flex min-h-[88px] min-w-0 flex-col items-center justify-center gap-2 px-2 py-3 text-center text-xs font-bold text-[var(--paw-ink)] transition hover:border-[var(--paw-peach)] hover:bg-[var(--paw-canvas)]"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--paw-tint)] text-[var(--paw-primary-deep)]">
+                <MaterialSymbol icon={action.icon} fill />
+              </span>
+              <span className="max-w-full truncate">{action.label}</span>
+            </Link>
+          ))}
         </section>
       ) : (
         <Card>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-zinc-950">只读模式</h2>
-              <p className="mt-1 text-sm leading-6 text-zinc-600">当前角色可以查看数据，写入操作已隐藏。</p>
+              <h2 className="text-base font-semibold text-[var(--paw-ink)]">只读模式</h2>
+              <p className="mt-1 text-sm leading-6 text-[var(--paw-muted)]">当前角色可以查看数据，写入操作已隐藏。</p>
             </div>
             <Badge>只读</Badge>
           </div>
@@ -175,8 +151,8 @@ export default async function AppDashboardPage() {
 
       <section className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-zinc-950">库存概览</h2>
-          <Link href="/app/inventory" className="text-sm font-semibold text-zinc-600">
+          <h2 className="text-lg font-bold text-[var(--paw-ink)]">库存概览</h2>
+          <Link href="/app/inventory" className="flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-[var(--paw-muted)]">
             查看全部
           </Link>
         </div>
@@ -222,8 +198,8 @@ export default async function AppDashboardPage() {
 
       <section className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-zinc-950">猫咪状态</h2>
-          <Link href="/app/cats" className="text-sm font-semibold text-zinc-600">
+          <h2 className="text-lg font-bold text-[var(--paw-ink)]">猫咪状态</h2>
+          <Link href="/app/cats" className="flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-[var(--paw-muted)]">
             猫咪档案
           </Link>
         </div>
@@ -246,8 +222,8 @@ export default async function AppDashboardPage() {
 
       <section className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-zinc-950">最近库存变动</h2>
-          <Link href="/app/inventory" className="text-sm font-semibold text-zinc-600">
+          <h2 className="text-lg font-bold text-[var(--paw-ink)]">最近库存变动</h2>
+          <Link href="/app/inventory" className="flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-[var(--paw-muted)]">
             库存
           </Link>
         </div>
@@ -279,8 +255,8 @@ export default async function AppDashboardPage() {
 
       <section className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-zinc-950">最近健康事件</h2>
-          <Link href="/app/health/new" className="text-sm font-semibold text-zinc-600">
+          <h2 className="text-lg font-bold text-[var(--paw-ink)]">最近健康事件</h2>
+          <Link href="/app/health/new" className="flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-[var(--paw-muted)]">
             记录健康
           </Link>
         </div>
@@ -316,13 +292,13 @@ export default async function AppDashboardPage() {
       <section className="pb-2">
         <Link
           href="/app/cats"
-          className="flex min-w-0 items-center justify-between rounded-2xl bg-zinc-950 px-4 py-4 text-white shadow-sm"
+          className="flex min-w-0 items-center justify-between rounded-[var(--paw-card-radius)] bg-[var(--paw-ink)] px-4 py-4 text-white shadow-sm"
         >
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">猫咪档案</span>
-            <span className="mt-1 block truncate text-xs text-zinc-300">偏好和健康事件入口</span>
+            <span className="mt-1 block truncate text-xs text-white/70">偏好和健康事件入口</span>
           </span>
-          <Cat className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <MaterialSymbol icon={PAW_MATERIAL_SYMBOLS.navCats} fill className="text-[1.4rem]" />
         </Link>
       </section>
     </div>
@@ -338,7 +314,7 @@ function MetricCard({
   tone,
   wide = false,
 }: {
-  icon: React.ReactNode;
+  icon: PawMaterialSymbolName;
   label: string;
   value: number;
   meta: string;
@@ -351,16 +327,18 @@ function MetricCard({
   return (
     <Link
       href={href}
-      className={`block min-w-0 rounded-2xl border p-4 shadow-sm transition ${toneClass.card} ${
+      className={`paw-dashboard-metric block min-h-[116px] min-w-0 rounded-[var(--paw-card-radius)] border border-transparent p-4 shadow-[var(--paw-card-shadow)] transition ${toneClass.card} ${
         wide ? "col-span-2" : ""
       }`}
     >
-      <div className={`flex items-center gap-2 text-sm font-semibold ${toneClass.label}`}>
-        {icon}
+      <div className="flex items-center gap-2 text-sm font-bold">
+        <span className={`flex h-8 w-8 items-center justify-center rounded-full ${toneClass.icon}`}>
+          <MaterialSymbol icon={icon} fill className="text-[1.1rem]" />
+        </span>
         <span className="min-w-0 truncate">{label}</span>
       </div>
-      <p className={`mt-3 text-3xl font-bold ${toneClass.value}`}>{value}</p>
-      <p className={`mt-1 truncate text-xs ${toneClass.meta}`}>{meta}</p>
+      <p className="paw-rounded mt-3 text-3xl font-black">{value}</p>
+      <p className="mt-1 truncate text-xs font-semibold opacity-80">{meta}</p>
     </Link>
   );
 }

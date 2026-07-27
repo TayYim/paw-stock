@@ -74,7 +74,7 @@ export function SettingsHome({
           </div>
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-700">
             <p className="font-semibold text-slate-900">注册方式</p>
-            <p className="mt-1">已有家庭空间时，新成员需要邀请码注册加入。</p>
+            <p className="mt-1">直接注册会创建新的家庭空间；邀请码只用于加入已有家庭。</p>
           </div>
           <SignOutButton />
         </div>

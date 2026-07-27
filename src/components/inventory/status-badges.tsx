@@ -1,6 +1,6 @@
 import type { InventoryBadgeStatus } from "@/server/queries/inventory";
 
-const badgeBase = "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold";
+import { Badge } from "@/components/ui/badge";
 
 export function LowStockBadge({
   reason,
@@ -10,10 +10,10 @@ export function LowStockBadge({
   if (!reason) return null;
 
   if (reason === "out_of_stock") {
-    return <span className={`${badgeBase} bg-red-100 text-red-700`}>低库存：已用完</span>;
+    return <Badge tone="outOfStock">缺货</Badge>;
   }
 
-  return <span className={`${badgeBase} bg-orange-100 text-orange-700`}>低库存</span>;
+  return <Badge tone="lowStock">低库存</Badge>;
 }
 
 export function ExpirationBadge({
@@ -25,15 +25,11 @@ export function ExpirationBadge({
 }) {
   if (status === "expired") {
     const days = Math.abs(daysUntilExpiration ?? 0);
-    return <span className={`${badgeBase} bg-red-100 text-red-700`}>已过期 {days} 天</span>;
+    return <Badge tone="expired">已过期 {days} 天</Badge>;
   }
 
   if (status === "expiring") {
-    return (
-      <span className={`${badgeBase} bg-amber-100 text-amber-800`}>
-        临期 {daysUntilExpiration ?? 0} 天
-      </span>
-    );
+    return <Badge tone="expiring">临期 {daysUntilExpiration ?? 0} 天</Badge>;
   }
 
   return null;
@@ -47,7 +43,9 @@ export function RoleBadge({ role }: { role: string }) {
     viewer: "只读",
   }[role] ?? role;
 
-  return <span className={`${badgeBase} bg-slate-200 text-slate-700`}>{label}</span>;
+  if (role === "viewer") return <Badge tone="viewer">{label}</Badge>;
+  if (role === "admin" || role === "owner") return <Badge tone="admin">{label}</Badge>;
+  return <Badge tone="normal">{label}</Badge>;
 }
 
 export function formatQuantity(value: string, unit?: string | null) {
