@@ -12,6 +12,7 @@ import {
   user,
 } from "@/db/schema";
 import * as schema from "@/db/schema";
+import { getTodayInTimeZone } from "@/lib/expiration";
 
 const migrationSql = readFileSync(
   new URL("../../src/db/migrations/0000_youthful_storm.sql", import.meta.url),
@@ -124,6 +125,15 @@ function migrationStatements() {
     .filter(Boolean);
 }
 
+// Dates are computed relative to "today" in the household timezone so the
+// expiring-window assertions stay stable regardless of when the test runs.
+function dateOffsetFromToday(days: number): string {
+  const today = getTodayInTimeZone("Asia/Shanghai");
+  const date = new Date(`${today}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 async function seedInventoryAlerts(db: ReturnType<typeof drizzle<typeof schema>>) {
   await db.transaction(async (tx) => {
     await tx.insert(user).values({
@@ -161,15 +171,16 @@ async function seedInventoryAlerts(db: ReturnType<typeof drizzle<typeof schema>>
     item(ids.inactiveExpiredItem, "已归档过期罐头", { active: false }),
   ]);
   await db.insert(stockLots).values([
-    lot("00000000-0000-4000-8000-000000000301", ids.belowItem, "2", "2026-09-01"),
-    lot("00000000-0000-4000-8000-000000000302", ids.equalItem, "3", "2026-09-01"),
-    lot("00000000-0000-4000-8000-000000000303", ids.aboveItem, "4", "2026-09-01"),
+    // Expiration dates well outside the 60-day warning window.
+    lot("00000000-0000-4000-8000-000000000301", ids.belowItem, "2", dateOffsetFromToday(200)),
+    lot("00000000-0000-4000-8000-000000000302", ids.equalItem, "3", dateOffsetFromToday(200)),
+    lot("00000000-0000-4000-8000-000000000303", ids.aboveItem, "4", dateOffsetFromToday(200)),
     lot("00000000-0000-4000-8000-000000000304", ids.inactiveLowItem, "0", null),
-    lot("00000000-0000-4000-8000-000000000305", ids.expiredItem, "1", "2026-05-31"),
-    lot("00000000-0000-4000-8000-000000000306", ids.expiringItem, "1", "2026-07-15"),
-    lot("00000000-0000-4000-8000-000000000307", ids.normalItem, "1", "2026-09-15"),
+    lot("00000000-0000-4000-8000-000000000305", ids.expiredItem, "1", dateOffsetFromToday(-30)),
+    lot("00000000-0000-4000-8000-000000000306", ids.expiringItem, "1", dateOffsetFromToday(14)),
+    lot("00000000-0000-4000-8000-000000000307", ids.normalItem, "1", dateOffsetFromToday(300)),
     lot("00000000-0000-4000-8000-000000000308", ids.nullExpirationItem, "1", null),
-    lot("00000000-0000-4000-8000-000000000309", ids.inactiveExpiredItem, "1", "2026-05-31"),
+    lot("00000000-0000-4000-8000-000000000309", ids.inactiveExpiredItem, "1", dateOffsetFromToday(-30)),
   ]);
 }
 
